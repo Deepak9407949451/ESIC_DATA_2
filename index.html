@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&family=Public+Sans:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Public+Sans:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <script src="https://cdn.tailwindcss.com"></script>
@@ -40,16 +40,41 @@
         --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
         --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
         --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+        --ink-950: #060d1a;
+        --ink-900: #0b1526;
+        --ink-800: #12203a;
+        --ink-700: #1d2f4d;
+        --brand-800: #115e59;
+        --brand-700: #0f766e;
+        --brand-600: #0d9488;
+        --brand-500: #14b8a6;
+        --canvas: #f3f6fa;
+        --line: #e2e8f0;
+        --card-radius: 20px;
+        --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 18px 40px -30px rgba(15, 23, 42, 0.45);
+        --shadow-lift: 0 2px 4px rgba(15, 23, 42, 0.04), 0 24px 50px -28px rgba(15, 23, 42, 0.4);
+      }
+
+      html {
+        scroll-behavior: smooth;
       }
 
       body {
         font-family: var(--font-sans);
         color: #0f172a;
-        background-color: #f8fafc;
+        background-color: var(--canvas);
+        background-image:
+          radial-gradient(1100px 520px at 88% -8%, rgba(20, 184, 166, 0.13), transparent 62%),
+          radial-gradient(900px 480px at -6% 6%, rgba(59, 130, 246, 0.09), transparent 58%),
+          linear-gradient(180deg, #f6f8fc 0%, #eef2f7 100%);
+        background-attachment: fixed;
+        -webkit-font-smoothing: antialiased;
       }
 
       h1, h2, h3, .font-display {
         font-family: var(--font-display);
+        letter-spacing: -0.015em;
       }
 
       .tabular-nums {
@@ -64,24 +89,531 @@
         backdrop-filter: blur(4px);
       }
 
-      /* Subtle horizontal scrollbar for register */
-      .register-scroll::-webkit-scrollbar {
-        height: 10px;
-        width: 10px;
+      ::selection {
+        background: rgba(13, 148, 136, 0.22);
+        color: #082f2b;
       }
 
-      .register-scroll::-webkit-scrollbar-track {
-        background: #f1f5f9;
+      input[type="checkbox"] {
+        accent-color: var(--brand-700);
       }
 
-      .register-scroll::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
-        border-radius: 5px;
-        border: 2px solid #f1f5f9;
+      /* ---------- Scrollbars ---------- */
+      .register-scroll::-webkit-scrollbar,
+      *::-webkit-scrollbar {
+        height: 11px;
+        width: 11px;
       }
 
-      .register-scroll::-webkit-scrollbar-thumb:hover {
-        background: #94a3b8;
+      .register-scroll::-webkit-scrollbar-track,
+      *::-webkit-scrollbar-track {
+        background: #eef2f7;
+        border-radius: 8px;
+      }
+
+      .register-scroll::-webkit-scrollbar-thumb,
+      *::-webkit-scrollbar-thumb {
+        background: #c6d2e0;
+        border-radius: 8px;
+        border: 3px solid #eef2f7;
+      }
+
+      .register-scroll::-webkit-scrollbar-thumb:hover,
+      *::-webkit-scrollbar-thumb:hover {
+        background: #9aabc0;
+      }
+
+      * {
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible,
+      button:focus-visible {
+        outline-color: rgba(13, 148, 136, 0.55);
+      }
+
+      /* ---------- App chrome ---------- */
+      .app-header {
+        background:
+          radial-gradient(900px 260px at 12% -60%, rgba(20, 184, 166, 0.38), transparent 68%),
+          linear-gradient(118deg, rgba(8, 16, 30, 0.99) 0%, rgba(11, 21, 38, 0.99) 52%, rgba(10, 46, 52, 0.98) 100%);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 18px 40px -30px rgba(2, 6, 23, 0.9);
+      }
+
+      .brand-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 2.5rem;
+        width: 2.5rem;
+        border-radius: 0.9rem;
+        background: linear-gradient(145deg, #14b8a6 0%, #0d9488 48%, #0f766e 100%);
+        color: #f0fdfa;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 22px -10px rgba(20, 184, 166, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        flex: none;
+      }
+
+      .brand-sub {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: rgba(148, 218, 209, 0.75);
+      }
+
+      .nav-shell {
+        display: none;
+        align-items: center;
+        gap: 2px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 999px;
+        padding: 4px;
+        backdrop-filter: blur(8px);
+      }
+
+      @media (min-width: 900px) {
+        .nav-shell { display: inline-flex; }
+      }
+
+      .nav-item {
+        border-radius: 999px;
+        padding: 0.45rem 0.95rem;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: #b9c6d8;
+        white-space: nowrap;
+        transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      }
+
+      .nav-item:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+      }
+
+      .nav-item[aria-current="page"],
+      .nav-item.is-active {
+        background: #ffffff;
+        color: var(--ink-900);
+        font-weight: 600;
+        box-shadow: 0 6px 16px -8px rgba(2, 6, 23, 0.65);
+      }
+
+      /* ---------- Hero ---------- */
+      .hero-panel {
+        position: relative;
+        overflow: hidden;
+        border-radius: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background:
+          radial-gradient(720px 340px at 92% -30%, rgba(45, 212, 191, 0.32), transparent 62%),
+          radial-gradient(560px 320px at -8% 120%, rgba(56, 189, 248, 0.2), transparent 58%),
+          linear-gradient(122deg, #0a1424 0%, #0d1b30 46%, #0d3336 100%);
+        box-shadow: 0 30px 60px -40px rgba(2, 6, 23, 0.85);
+        color: #ffffff;
+      }
+
+      .hero-panel::after {
+        content: "";
+        position: absolute;
+        right: -80px;
+        top: -120px;
+        height: 320px;
+        width: 320px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.09), transparent 68%);
+        pointer-events: none;
+      }
+
+      .hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 233, 222, 0.28);
+        background: rgba(15, 118, 110, 0.22);
+        padding: 0.3rem 0.75rem;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #99f6e4;
+      }
+
+      .hero-dot {
+        height: 6px;
+        width: 6px;
+        border-radius: 999px;
+        background: #2dd4bf;
+        box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.18);
+      }
+
+      .hero-meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.06);
+        padding: 0.3rem 0.7rem;
+        font-size: 11px;
+        font-weight: 500;
+        color: #d7e2ee;
+        white-space: nowrap;
+      }
+
+      /* ---------- Surfaces ---------- */
+      .surface-card {
+        border: 1px solid var(--line);
+        border-radius: var(--card-radius);
+        background: #ffffff;
+        box-shadow: var(--shadow-card);
+        overflow: hidden;
+      }
+
+      .surface-card--flush {
+        overflow: visible;
+      }
+
+      .card-topline {
+        height: 3px;
+        width: 100%;
+        background: linear-gradient(90deg, #0f766e 0%, #14b8a6 38%, #22d3ee 72%, #6366f1 100%);
+      }
+
+      .card-head-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 2.4rem;
+        width: 2.4rem;
+        flex: none;
+        border-radius: 0.8rem;
+        background: linear-gradient(145deg, rgba(13, 148, 136, 0.14), rgba(13, 148, 136, 0.05));
+        border: 1px solid rgba(13, 148, 136, 0.2);
+        color: var(--brand-700);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      }
+
+      /* ---------- KPI ---------- */
+      .kpi-card {
+        position: relative;
+        overflow: hidden;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+        padding: 1.05rem 1.15rem;
+        box-shadow: var(--shadow-card);
+        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      }
+
+      .kpi-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lift);
+        border-color: #c9d6e4;
+      }
+
+      .kpi-label {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #64748b;
+      }
+
+      .kpi-value {
+        margin-top: 0.4rem;
+        font-family: var(--font-mono);
+        font-size: 1.35rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: var(--ink-900);
+        white-space: nowrap;
+      }
+
+      .kpi-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 2.1rem;
+        width: 2.1rem;
+        flex: none;
+        border-radius: 0.7rem;
+        border: 1px solid rgba(15, 23, 42, 0.05);
+      }
+
+      /* ---------- Buttons ---------- */
+      .btn-primary {
+        background-color: var(--brand-700);
+        background-image: linear-gradient(135deg, #0f766e 0%, #0d9488 58%, #14b8a6 100%);
+        border: 1px solid rgba(13, 148, 136, 0.9);
+        color: #ffffff;
+        box-shadow: 0 12px 24px -16px rgba(13, 148, 136, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        transition: filter 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+      }
+
+      .btn-primary:hover {
+        filter: brightness(1.06);
+        box-shadow: 0 16px 30px -16px rgba(13, 148, 136, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      }
+
+      .btn-primary:active {
+        transform: translateY(1px);
+      }
+
+      .btn-secondary {
+        border: 1px solid #d5dfeb;
+        background: #ffffff;
+        color: #334155;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+      }
+
+      .btn-secondary:hover {
+        background: #f8fafc;
+        border-color: #bccbdb;
+        color: #0f172a;
+      }
+
+      .btn-soft {
+        border: 1px solid rgba(13, 148, 136, 0.24);
+        background: rgba(13, 148, 136, 0.08);
+        color: #115e59;
+        transition: background-color 0.18s ease, border-color 0.18s ease;
+      }
+
+      .btn-soft:hover {
+        background: rgba(13, 148, 136, 0.14);
+        border-color: rgba(13, 148, 136, 0.36);
+      }
+
+      /* ---------- Forms ---------- */
+      .esic-input {
+        border-radius: 0.7rem;
+        border: 1px solid #d9e2ec;
+        background: #ffffff;
+        color: #0f172a;
+        box-shadow: inset 0 1px 1px rgba(15, 23, 42, 0.03);
+        transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+      }
+
+      .esic-input:hover {
+        border-color: #c3d1e0;
+      }
+
+      .esic-input:focus {
+        outline: none;
+        border-color: var(--brand-600);
+        box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.13);
+      }
+
+      .field-label {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #475569;
+        letter-spacing: 0.005em;
+      }
+
+      .section-index {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 1.9rem;
+        width: 1.9rem;
+        flex: none;
+        border-radius: 0.65rem;
+        border: 1px solid rgba(13, 148, 136, 0.2);
+        background: linear-gradient(145deg, rgba(13, 148, 136, 0.12), rgba(13, 148, 136, 0.04));
+        color: var(--brand-800);
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+      }
+
+      .section-jump {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        border-radius: 999px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        padding: 0.3rem 0.6rem 0.3rem 0.35rem;
+        font-size: 11px;
+        font-weight: 600;
+        color: #475569;
+        white-space: nowrap;
+        transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease,
+          box-shadow 0.16s ease;
+      }
+
+      .section-jump-scroll {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+
+      .section-jump-scroll::-webkit-scrollbar {
+        display: none;
+      }
+
+      .section-jump:hover {
+        border-color: rgba(13, 148, 136, 0.4);
+        background: #f0fdfa;
+        color: #115e59;
+        box-shadow: 0 6px 14px -12px rgba(13, 148, 136, 0.7);
+      }
+
+      .section-jump-chip {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 1.35rem;
+        min-width: 1.35rem;
+        border-radius: 999px;
+        background: #0b1526;
+        padding: 0 0.35rem;
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        font-weight: 600;
+        color: #99f6e4;
+      }
+
+      .section-jump-count {
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        font-weight: 600;
+        color: #94a3b8;
+      }
+
+      .detail-cell {
+        border-radius: 0.65rem;
+        border: 1px solid #eef2f7;
+        background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+        padding: 0.55rem 0.7rem;
+        transition: border-color 0.16s ease, background-color 0.16s ease;
+      }
+
+      .detail-cell:hover {
+        border-color: #dbe6f1;
+        background: #f8fbfe;
+      }
+
+      .form-section-head {
+        border-bottom: 1px dashed #e2e8f0;
+        padding-bottom: 1rem;
+      }
+
+      /* ---------- Status pills ---------- */
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        padding: 0.18rem 0.55rem;
+        font-size: 10.5px;
+        font-weight: 600;
+        line-height: 1.4;
+        white-space: nowrap;
+      }
+
+      .status-pill::before {
+        content: "";
+        height: 5px;
+        width: 5px;
+        border-radius: 999px;
+        background: currentColor;
+        opacity: 0.8;
+        flex: none;
+      }
+
+      .status-pill-emerald { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+      .status-pill-amber { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+      .status-pill-teal { background: #f0fdfa; border-color: #99f6e4; color: #0f766e; }
+      .status-pill-sky { background: #f0f9ff; border-color: #bae6fd; color: #0369a1; }
+      .status-pill-violet { background: #f5f3ff; border-color: #ddd6fe; color: #6d28d9; }
+      .status-pill-rose { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
+      .status-pill-slate { background: #f8fafc; border-color: #e2e8f0; color: #475569; }
+
+      /* ---------- Register table ---------- */
+      .register-table thead th {
+        background: var(--ink-900);
+        color: #dbe6f2;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+        letter-spacing: 0.01em;
+      }
+
+      .register-table tbody tr {
+        transition: background-color 0.14s ease;
+      }
+
+      .register-table tbody td {
+        vertical-align: middle;
+      }
+
+      .sticky-head-cell {
+        background: var(--ink-900) !important;
+        color: #dbe6f2 !important;
+        z-index: 20;
+      }
+
+      .table-actions .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 1.75rem;
+        width: 1.75rem;
+        border-radius: 0.5rem;
+        color: #64748b;
+        transition: background-color 0.15s ease, color 0.15s ease;
+      }
+
+      .table-actions .icon-btn:hover {
+        background: #eef2f7;
+        color: var(--ink-900);
+      }
+
+      .table-actions .icon-btn--danger:hover {
+        background: #fff1f2;
+        color: #be123c;
+      }
+
+      /* ---------- Modal skin ---------- */
+      div[role="dialog"].fixed.inset-0 {
+        background: radial-gradient(900px 540px at 50% 0%, rgba(13, 148, 136, 0.16), transparent 60%), rgba(4, 10, 22, 0.62) !important;
+        backdrop-filter: blur(7px) !important;
+      }
+
+      div[role="dialog"].fixed.inset-0 > div {
+        border-radius: 20px !important;
+        box-shadow: 0 40px 100px -30px rgba(2, 6, 23, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.65) inset !important;
+      }
+
+      /* ---------- Motion ---------- */
+      @keyframes esic-rise {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .animate-rise {
+        animation: esic-rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .animate-rise-delay-1 { animation-delay: 0.06s; }
+      .animate-rise-delay-2 { animation-delay: 0.12s; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .animate-rise,
+        .animate-rise-delay-1,
+        .animate-rise-delay-2 {
+          animation: none;
+        }
+        html { scroll-behavior: auto; }
       }
 
       @media print {
@@ -97,12 +629,31 @@
 
         body {
           background: #ffffff !important;
+          background-image: none !important;
           color: #000000 !important;
+        }
+
+        .hero-panel,
+        section[aria-label="Claims Dashboard"],
+        .card-topline {
+          display: none !important;
+        }
+
+        .hero-panel,
+        .surface-card,
+        .kpi-card {
+          box-shadow: none !important;
         }
 
         .print-table-wrap {
           overflow: visible !important;
           border: none !important;
+        }
+
+        .register-table thead th,
+        .sticky-head-cell {
+          background: #e2e8f0 !important;
+          color: #000000 !important;
         }
 
         table {
@@ -3033,13 +3584,13 @@ ${rowsHtml}
                         <tr key={row.id} className="border-b border-slate-200 hover:bg-slate-50/80">
                           <td className="border-r border-slate-200 p-2 font-mono font-semibold text-teal-700 tabular-nums">{index + 1}</td>
                           <td className="border-r border-slate-200 p-1.5">
-                            <input type="number" step="0.01" value={row.gstRate} onChange={(e) => handleRowChange(row.id, 'gstRate', e.target.value)} aria-label={`Row ${index + 1} GST Rate`} className="w-full rounded-md border border-slate-300 bg-white p-1.5 text-center font-mono text-xs text-slate-900 outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15" />
+                            <input type="number" step="0.01" value={row.gstRate} onChange={(e) => handleRowChange(row.id, 'gstRate', e.target.value)} aria-label={`Row ${index + 1} GST Rate`} className="esic-input w-full p-1.5 text-center font-mono text-xs text-slate-900" />
                           </td>
                           <td className="border-r border-slate-200 p-1.5">
-                            <input type="number" step="0.01" value={row.mrp} onChange={(e) => handleRowChange(row.id, 'mrp', e.target.value)} aria-label={`Row ${index + 1} MRP or Marginal`} className="w-full rounded-md border border-slate-300 bg-white p-1.5 text-center font-mono text-xs text-slate-900 outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15" />
+                            <input type="number" step="0.01" value={row.mrp} onChange={(e) => handleRowChange(row.id, 'mrp', e.target.value)} aria-label={`Row ${index + 1} MRP or Marginal`} className="esic-input w-full p-1.5 text-center font-mono text-xs text-slate-900" />
                           </td>
                           <td className="border-r border-slate-200 p-1.5">
-                            <input type="number" step="1" value={row.qty} onChange={(e) => handleRowChange(row.id, 'qty', e.target.value)} aria-label={`Row ${index + 1} Quantity`} className="w-full rounded-md border border-slate-300 bg-white p-1.5 text-center font-mono text-xs text-slate-900 outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15" />
+                            <input type="number" step="1" value={row.qty} onChange={(e) => handleRowChange(row.id, 'qty', e.target.value)} aria-label={`Row ${index + 1} Quantity`} className="esic-input w-full p-1.5 text-center font-mono text-xs text-slate-900" />
                           </td>
                           <td className="border-r border-slate-200 p-2.5 font-mono text-slate-700 tabular-nums">{row.rateExclGst.toFixed(2)}</td>
                           <td className="border-r border-slate-200 p-2.5 font-mono font-bold text-slate-900 tabular-nums">{row.amount.toFixed(2)}</td>
@@ -3230,7 +3781,7 @@ ${rowsHtml}
                 ) : mode === 'remark' ? (
                   <div className="space-y-3">
                     <label htmlFor="admission-remark-textarea" className="block text-xs font-semibold text-slate-700">Remark Entry</label>
-                    <textarea ref={remarkInputRef} id="admission-remark-textarea" rows={5} value={remarkDraft} onChange={(e) => setRemarkDraft(e.target.value)} placeholder="Type admission remark, doctor note, or special case instructions..." className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15" />
+                    <textarea ref={remarkInputRef} id="admission-remark-textarea" rows={5} value={remarkDraft} onChange={(e) => setRemarkDraft(e.target.value)} placeholder="Type admission remark, doctor note, or special case instructions..." className="esic-input w-full px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400" />
                     <div className="flex items-center justify-between text-xs text-slate-500">
                       <span>Remark will be saved into this patient&rsquo;s ESIC Claim entry.</span>
                       {remarkDraft.trim() ? <button type="button" onClick={() => setRemarkDraft('')} className="font-medium text-red-700 hover:underline">Clear Remark</button> : null}
@@ -3393,81 +3944,114 @@ ${rowsHtml}
         };
 
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-[1px]" role="dialog" aria-modal="true" aria-labelledby="view-record-title" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-            <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
-              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 px-6 py-4">
-                <div>
-                  <h2 id="view-record-title" className="font-display text-lg font-bold text-slate-900">{record.patientName || 'Patient Claim Record'}</h2>
-                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                    <span className="font-mono">SR NO {record.srNo || '—'}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-mono">{record.claimId || 'No Claim ID'}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{record.status || 'No Status'}</span>
-                    {record.areaName ? (<><span aria-hidden="true">·</span><span>{record.areaName}</span></>) : null}
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="view-record-title" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+            <div className="animate-rise flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl">
+              <div className="card-topline" />
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200/80 px-5 py-4 sm:px-6">
+                <div className="flex items-start gap-3">
+                  <span className="card-head-icon">
+                    <ClipboardList className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 id="view-record-title" className="font-display text-lg font-bold tracking-tight text-slate-900">{record.patientName || 'Patient Claim Record'}</h2>
+                      <span className={`status-pill ${getStatusPillClass(record.status)}`}>{record.status || 'No status'}</span>
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                      <span className="font-mono">SR NO {record.srNo || '—'}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono">{record.claimId || 'No Claim ID'}</span>
+                      {record.areaName ? (<><span aria-hidden="true">·</span><span>{record.areaName}</span></>) : null}
+                    </div>
                   </div>
                 </div>
-                <button type="button" onClick={onClose} aria-label="Close details" className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900">
+                <button type="button" onClick={onClose} aria-label="Close details" className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900">
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 divide-y divide-slate-200 border-b border-slate-200 bg-slate-50 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-                <div className="px-6 py-3">
-                  <div className="text-[11px] font-medium text-slate-500">Elapsed Since Admission</div>
-                  <div className="mt-0.5 flex items-center gap-1.5 font-mono text-sm font-semibold text-slate-900 tabular-nums">
-                    <Clock className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-                    <span>{duration.valid ? duration.formatted : 'No DOA set'}</span>
+              <div className="grid grid-cols-1 gap-3 border-b border-slate-200 bg-slate-50/70 px-5 py-4 sm:grid-cols-3 sm:px-6">
+                <div className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-white px-3.5 py-3 shadow-xs">
+                  <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
+                    <Clock className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-500">Elapsed Since Admission</div>
+                    <div className="mt-0.5 font-mono text-sm font-semibold text-slate-900 tabular-nums">
+                      {duration.valid ? duration.formatted : 'No DOA set'}
+                    </div>
+                    {duration.valid && duration.isExtensionDue && !record.dod ? (
+                      <div className="mt-0.5 text-[11px] font-medium text-amber-700">3+ days elapsed since admission</div>
+                    ) : null}
                   </div>
-                  {duration.valid && duration.isExtensionDue && !record.dod ? (
-                    <div className="mt-0.5 text-[11px] font-medium text-amber-700">3+ days elapsed since admission</div>
-                  ) : null}
                 </div>
-                <div className="px-6 py-3">
-                  <div className="text-[11px] font-medium text-slate-500">Approved Extension Duration</div>
-                  <div className="mt-0.5 font-mono text-sm font-semibold text-teal-800 tabular-nums">
-                    {approvedDays !== null ? `${approvedDays} ${approvedDays === 1 ? 'day' : 'days'} granted` : 'Not approved yet'}
+                <div className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-white px-3.5 py-3 shadow-xs">
+                  <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
+                    <Calendar className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-500">Approved Extension</div>
+                    <div className="mt-0.5 font-mono text-sm font-semibold text-teal-800 tabular-nums">
+                      {approvedDays !== null ? `${approvedDays} ${approvedDays === 1 ? 'day' : 'days'} granted` : 'Not approved yet'}
+                    </div>
+                    {record.extensionApprovedUpTo ? (
+                      <div className="mt-0.5 text-[11px] text-slate-500">Valid up to {formatDisplayDate(record.extensionApprovedUpTo)}</div>
+                    ) : null}
                   </div>
-                  {record.extensionApprovedUpTo ? (
-                    <div className="mt-0.5 text-[11px] text-slate-500">Valid up to {formatDisplayDate(record.extensionApprovedUpTo)}</div>
-                  ) : null}
                 </div>
-                <div className="px-6 py-3">
-                  <div className="text-[11px] font-medium text-slate-500">Billing Summary</div>
-                  <div className="mt-0.5 font-mono text-sm font-semibold text-slate-900 tabular-nums">Final ₹{formatCurrencyValue(record.finalBill || 0)}</div>
-                  <div className="mt-0.5 font-mono text-[11px] text-slate-500 tabular-nums">
-                    Settled ₹{formatCurrencyValue(record.settledAmount || 0)} · Deduction ₹{formatCurrencyValue(record.deductionAmount || 0)}
+                <div className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-white px-3.5 py-3 shadow-xs">
+                  <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+                    <FileText className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-500">Billing Summary</div>
+                    <div className="mt-0.5 font-mono text-sm font-semibold text-slate-900 tabular-nums">Final ₹{formatCurrencyValue(record.finalBill || 0)}</div>
+                    <div className="mt-0.5 font-mono text-[11px] text-slate-500 tabular-nums">
+                      Settled ₹{formatCurrencyValue(record.settledAmount || 0)} · Deduction ₹{formatCurrencyValue(record.deductionAmount || 0)}
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <div className="register-scroll flex-1 overflow-y-auto divide-y divide-slate-200 px-6">
-                {SECTION_DEFINITIONS.map((section) => {
+              <div className="register-scroll flex-1 divide-y divide-slate-200 overflow-y-auto px-5 sm:px-6">
+                {SECTION_DEFINITIONS.map((section, sectionIndex) => {
                   const sectionCols = columns.filter((col) => col.group === section.group);
                   if (sectionCols.length === 0) return null;
                   return (
                     <div key={section.group} className="py-5">
-                      <h3 className="text-sm font-semibold text-slate-900">{section.title}</h3>
-                      <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                          <span className="section-index !h-6 !w-6 !text-[9px]" aria-hidden="true">
+                            {String(sectionIndex + 1).padStart(2, '0')}
+                          </span>
+                          <h3 className="font-display text-sm font-bold tracking-tight text-slate-900">{section.title}</h3>
+                        </div>
+                        <span className="font-mono text-[10px] font-semibold text-slate-400">
+                          {sectionCols.length} {sectionCols.length === 1 ? 'field' : 'fields'}
+                        </span>
+                      </div>
+                      <dl className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                         {sectionCols.map((col) => {
                           const isRemarkImplants = col.key === 'remarkAndImplants';
                           const implants = isRemarkImplants ? parseImplantRows(record.admissionImplantsJson) : [];
                           const savedRemark = isRemarkImplants ? (record.admissionRemark ?? '').trim() : '';
                           const implantsTotal = implants.reduce((sum, row) => sum + parseNumericAmount(row.amount), 0);
+                          const displayValue = isRemarkImplants ? '' : formatField(col);
+                          const isEmptyValue = displayValue === '—';
                           return (
-                            <div key={col.key} className={col.key === 'address' || col.key === 'diagnosis' || isRemarkImplants ? 'sm:col-span-2 lg:col-span-3' : ''}>
-                              <dt className="text-[11px] font-medium text-slate-500">
+                            <div key={col.key} className={`detail-cell ${col.key === 'address' || col.key === 'diagnosis' || isRemarkImplants ? 'sm:col-span-2 lg:col-span-3' : ''}`}>
+                              <dt className="text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-500">
                                 {col.header}{col.formContext ? ` (${col.formContext})` : ''}
                               </dt>
                               {isRemarkImplants && (savedRemark || implants.length > 0) ? (
-                                <dd className="mt-1.5 space-y-3">
+                                <dd className="mt-1.5 space-y-2.5">
                                   {savedRemark ? (
-                                    <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900">
+                                    <div className="rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900">
                                       <span className="font-semibold text-slate-700">Remark: </span>{savedRemark}
                                     </div>
                                   ) : null}
                                   {implants.length > 0 ? (
-                                    <div className="overflow-x-auto rounded-lg border border-slate-200">
+                                    <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
                                       <table className="w-full border-collapse text-left text-xs">
                                         <thead>
                                           <tr className="border-b border-slate-200 bg-slate-100 text-slate-700">
@@ -3496,8 +4080,8 @@ ${rowsHtml}
                                   ) : null}
                                 </dd>
                               ) : (
-                                <dd className={`mt-0.5 text-sm text-slate-900 break-words ${col.mono ? 'font-mono tabular-nums text-[13px]' : ''}`}>
-                                  {formatField(col)}
+                                <dd className={`mt-1 break-words text-sm font-medium ${col.mono ? 'font-mono text-[13px] tabular-nums' : ''} ${isEmptyValue ? 'text-slate-400' : 'text-slate-900'}`}>
+                                  {displayValue}
                                 </dd>
                               )}
                             </div>
@@ -3509,20 +4093,20 @@ ${rowsHtml}
                 })}
               </div>
 
-              <div className="no-print flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-6 py-3.5">
+              <div className="no-print flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/80 px-5 py-3.5 sm:px-6">
                 <div className="flex flex-wrap items-center gap-2">
-                  <button type="button" onClick={() => onSendExtension(record)} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3.5 text-xs font-semibold text-amber-900 hover:bg-amber-100 whitespace-nowrap">
+                  <button type="button" onClick={() => onSendExtension(record)} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3.5 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-100 whitespace-nowrap">
                     <Send className="h-3.5 w-3.5" aria-hidden="true" /> Send Extension / Approved Date
                   </button>
-                  <button type="button" onClick={() => window.print()} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap">
+                  <button type="button" onClick={() => window.print()} className="btn-secondary inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium whitespace-nowrap">
                     <Printer className="h-3.5 w-3.5" aria-hidden="true" /> Print
                   </button>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button type="button" onClick={() => { onClose(); onEdit(record); }} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-teal-700 px-4 text-xs font-semibold text-white hover:bg-teal-800 whitespace-nowrap">
+                  <button type="button" onClick={() => { onClose(); onEdit(record); }} className="btn-primary inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-xs font-semibold whitespace-nowrap">
                     <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit Record
                   </button>
-                  <button type="button" onClick={onClose} className="inline-flex h-9 items-center rounded-lg border border-slate-300 bg-white px-4 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap">Close</button>
+                  <button type="button" onClick={onClose} className="btn-secondary inline-flex h-9 items-center rounded-lg px-4 text-xs font-medium whitespace-nowrap">Close</button>
                 </div>
               </div>
             </div>
@@ -3671,11 +4255,11 @@ ${rowsHtml}
                             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                               <div className="flex flex-col gap-1">
                                 <label htmlFor={`ext-send-${record.id}`} className="text-[11px] font-semibold text-slate-700">Extension date ( SNED ) *</label>
-                                <input id={`ext-send-${record.id}`} type="date" value={enteredSendDate} onChange={(e) => { setErrorMsg(null); setSendDateMap((prev) => ({ ...prev, [record.id]: e.target.value })); }} className="h-9 rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15" />
+                                <input id={`ext-send-${record.id}`} type="date" value={enteredSendDate} onChange={(e) => { setErrorMsg(null); setSendDateMap((prev) => ({ ...prev, [record.id]: e.target.value })); }} className="esic-input h-9 px-3 font-mono text-xs text-slate-900" />
                               </div>
                               <div className="flex flex-col gap-1">
                                 <label htmlFor={`ext-approved-${record.id}`} className="text-[11px] font-medium text-slate-600">Approved Date (Validity End Date) <span className="font-normal text-slate-400">(optional)</span></label>
-                                <input id={`ext-approved-${record.id}`} type="date" min={record.doa || undefined} value={enteredApprovedDate} onChange={(e) => { setErrorMsg(null); setApprovedDateMap((prev) => ({ ...prev, [record.id]: e.target.value })); }} className="h-9 rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15" />
+                                <input id={`ext-approved-${record.id}`} type="date" min={record.doa || undefined} value={enteredApprovedDate} onChange={(e) => { setErrorMsg(null); setApprovedDateMap((prev) => ({ ...prev, [record.id]: e.target.value })); }} className="esic-input h-9 px-3 font-mono text-xs text-slate-900" />
                               </div>
                             </div>
                             <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-3">
@@ -4019,79 +4603,85 @@ ${rowsHtml}
         };
 
         return (
-          <section className="rounded-xl border border-slate-200 bg-white">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-6 py-4">
-              <div className="flex items-start gap-2.5">
-                <StickyNote className="mt-0.5 h-4 w-4 text-teal-700 shrink-0" aria-hidden="true" />
+          <section className="surface-card animate-rise">
+            <div className="card-topline" />
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 px-5 py-4 sm:px-6">
+              <div className="flex items-start gap-3">
+                <span className="card-head-icon">
+                  <StickyNote className="h-4 w-4" aria-hidden="true" />
+                </span>
                 <div>
-                  <h2 className="text-base font-semibold text-slate-900">Permanent Notepad (URLs, Links &amp; Text)</h2>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="font-display text-[17px] font-bold tracking-tight text-slate-900">Permanent Notepad (URLs, Links &amp; Text)</h2>
+                    <span className="status-pill status-pill-amber">Saved locally</span>
+                  </div>
                   <p className="mt-0.5 text-xs text-slate-500">Paste and save URLs, scripts, or notes permanently · Saved until removed · One-click copy anytime</p>
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {!isCloudSignedIn ? (
-                  <button type="button" onClick={() => void onSignInGoogle()} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-teal-700/30 bg-teal-50/70 px-3 text-xs font-semibold text-teal-900 hover:bg-teal-100/70 whitespace-nowrap">
+                  <button type="button" onClick={() => void onSignInGoogle()} className="btn-soft inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold whitespace-nowrap">
                     Sign in with Google to persist across publish
                   </button>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
-                    <Lock className="h-3.5 w-3.5" aria-hidden="true" /> Cloud Saved Permanently
+                  <span className="status-pill status-pill-emerald">
+                    <Lock className="h-3 w-3" aria-hidden="true" /> Cloud saved permanently
                   </span>
                 )}
                 {notes.length > 0 ? (
-                  <button type="button" onClick={() => void handleCopyAll()} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap">
+                  <button type="button" onClick={() => void handleCopyAll()} className="btn-secondary inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium whitespace-nowrap">
                     {copiedId === '__ALL__' ? (<><Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" /> Copied All</>) : (<><Copy className="h-3.5 w-3.5" aria-hidden="true" /> Copy All ({notes.length})</>)}
                   </button>
                 ) : null}
               </div>
             </div>
 
-            <form onSubmit={(e) => void handleSave(e)} className="border-b border-slate-200 p-6 space-y-3">
+            <form onSubmit={(e) => void handleSave(e)} className="space-y-3 border-b border-slate-200 bg-slate-50/40 p-5 sm:p-6">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="flex flex-col gap-1">
-                  <label htmlFor="notepad-label" className="text-xs font-semibold text-slate-700">Label / Title (Optional)</label>
-                  <input id="notepad-label" type="text" maxLength={MAX_NOTE_LABEL_LENGTH} value={labelInput} onChange={(e) => setLabelInput(e.target.value)} placeholder="e.g., Web App URL, Sheet Link, Backup Note" className="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15" />
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="notepad-label" className="field-label">Label / Title (Optional)</label>
+                  <input id="notepad-label" type="text" maxLength={MAX_NOTE_LABEL_LENGTH} value={labelInput} onChange={(e) => setLabelInput(e.target.value)} placeholder="e.g., Web App URL, Sheet Link, Backup Note" className="esic-input h-9 w-full px-3 text-xs text-slate-900 placeholder:text-slate-400" />
                 </div>
-                <div className="flex flex-col gap-1 sm:col-span-2">
-                  <label htmlFor="notepad-content" className="text-xs font-semibold text-slate-700">Paste URL, Text, or Any Content</label>
-                  <textarea id="notepad-content" rows={3} maxLength={MAX_NOTE_CONTENT_LENGTH} value={contentInput} onChange={(e) => { setContentInput(e.target.value); if (formError) setFormError(null); }} placeholder="Paste your Google Apps Script URL, Google Sheet URL, passwords/IDs, or daily instructions here..." className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15 resize-y" />
+                <div className="flex flex-col gap-1.5 sm:col-span-2">
+                  <label htmlFor="notepad-content" className="field-label">Paste URL, Text, or Any Content</label>
+                  <textarea id="notepad-content" rows={3} maxLength={MAX_NOTE_CONTENT_LENGTH} value={contentInput} onChange={(e) => { setContentInput(e.target.value); if (formError) setFormError(null); }} placeholder="Paste your Google Apps Script URL, Google Sheet URL, passwords/IDs, or daily instructions here..." className="esic-input w-full resize-y px-3 py-2 font-mono text-xs text-slate-900 placeholder:text-slate-400" />
                 </div>
               </div>
-              {formError ? <p role="alert" className="text-xs font-medium text-red-700">{formError}</p> : null}
+              {formError ? <p role="alert" className="text-xs font-medium text-rose-700">{formError}</p> : null}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="text-[11px] text-slate-500">Saved items stay stored until you remove them.</span>
                 <div className="flex items-center gap-2">
                   {contentInput.trim() ? (
-                    <button type="button" onClick={() => void handleCopy('__DRAFT__', contentInput)} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap">
+                    <button type="button" onClick={() => void handleCopy('__DRAFT__', contentInput)} className="btn-secondary inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-medium whitespace-nowrap">
                       {copiedId === '__DRAFT__' ? (<><Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" /> Copied</>) : (<><Copy className="h-3.5 w-3.5" aria-hidden="true" /> Copy Draft</>)}
                     </button>
                   ) : null}
-                  <button type="submit" disabled={isSavingNote} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-teal-700 px-4 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-50 whitespace-nowrap">
+                  <button type="submit" disabled={isSavingNote} className="btn-primary inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-xs font-semibold disabled:opacity-50 whitespace-nowrap">
                     <Save className="h-3.5 w-3.5" aria-hidden="true" /> {isSavingNote ? 'Saving...' : 'Save Permanently'}
                   </button>
                 </div>
               </div>
             </form>
 
-            <div className="divide-y divide-slate-200">
+            <div className="divide-y divide-slate-200/80">
               {notes.length === 0 ? (
-                <div className="px-6 py-8 text-center text-xs text-slate-500">
+                <div className="px-6 py-10 text-center text-xs text-slate-500">
                   No saved notepad items yet. Paste any URL or text above and click <span className="font-semibold text-slate-700">Save Permanently</span>.
                 </div>
               ) : (
                 notes.map((note) => {
                   const isEditing = editingNoteId === note.id;
                   return (
-                    <div key={note.id} className="px-6 py-4">
+                    <div key={note.id} className="px-5 py-4 transition-colors hover:bg-slate-50/60 sm:px-6">
                       {isEditing ? (
                         <div className="space-y-2.5">
-                          <input type="text" maxLength={MAX_NOTE_LABEL_LENGTH} value={editLabel} onChange={(e) => setEditLabel(e.target.value)} placeholder="Optional label" className="h-8 w-full max-w-sm rounded-md border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-900 focus:border-teal-700 focus:outline-none" />
-                          <textarea rows={3} maxLength={MAX_NOTE_CONTENT_LENGTH} value={editContent} onChange={(e) => setEditContent(e.target.value)} className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 focus:border-teal-700 focus:outline-none" />
+                          <input type="text" maxLength={MAX_NOTE_LABEL_LENGTH} value={editLabel} onChange={(e) => setEditLabel(e.target.value)} placeholder="Optional label" className="esic-input h-8 w-full max-w-sm px-2.5 text-xs font-semibold text-slate-900" />
+                          <textarea rows={3} maxLength={MAX_NOTE_CONTENT_LENGTH} value={editContent} onChange={(e) => setEditContent(e.target.value)} className="esic-input w-full px-3 py-2 font-mono text-xs text-slate-900" />
                           <div className="flex items-center gap-2">
-                            <button type="button" onClick={() => void handleConfirmEdit(note.id)} className="inline-flex h-8 items-center gap-1 rounded-md bg-teal-700 px-3 text-xs font-semibold text-white hover:bg-teal-800">
+                            <button type="button" onClick={() => void handleConfirmEdit(note.id)} className="btn-primary inline-flex h-8 items-center gap-1 rounded-lg px-3 text-xs font-semibold">
                               <Check className="h-3.5 w-3.5" aria-hidden="true" /> Update Note
                             </button>
-                            <button type="button" onClick={() => setEditingNoteId(null)} className="inline-flex h-8 items-center gap-1 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                            <button type="button" onClick={() => setEditingNoteId(null)} className="btn-secondary inline-flex h-8 items-center gap-1 rounded-lg px-3 text-xs font-medium">
                               <X className="h-3.5 w-3.5" aria-hidden="true" /> Cancel
                             </button>
                           </div>
@@ -4104,16 +4694,16 @@ ${rowsHtml}
                               <span aria-hidden="true" className="text-slate-300">·</span>
                               <span className="font-mono text-[11px] text-slate-500 tabular-nums">{new Date(note.updatedAtIso).toLocaleString()}</span>
                               <span aria-hidden="true" className="text-slate-300">·</span>
-                              <span className="text-[11px] text-slate-500">{note.source === 'cloud' ? 'Cloud Permanent' : 'Local Saved'}</span>
+                              <span className={`status-pill ${note.source === 'cloud' ? 'status-pill-teal' : 'status-pill-slate'}`}>{note.source === 'cloud' ? 'Cloud Permanent' : 'Local Saved'}</span>
                             </div>
                             <div className="flex items-center gap-1.5">
-                              <button type="button" onClick={() => void handleCopy(note.id, note.content)} className="inline-flex h-7 items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap">
+                              <button type="button" onClick={() => void handleCopy(note.id, note.content)} className="btn-secondary inline-flex h-7 items-center gap-1 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap">
                                 {copiedId === note.id ? (<><Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" /> Copied</>) : (<><Copy className="h-3.5 w-3.5" aria-hidden="true" /> Copy</>)}
                               </button>
-                              <button type="button" onClick={() => handleStartEdit(note)} className="inline-flex h-7 items-center gap-1 rounded-md border border-slate-200 bg-white px-2 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap">
+                              <button type="button" onClick={() => handleStartEdit(note)} className="btn-secondary inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs font-medium whitespace-nowrap">
                                 <Pencil className="h-3 w-3" aria-hidden="true" /> Edit
                               </button>
-                              <button type="button" onClick={() => void onDeleteNote(note)} className="inline-flex h-7 items-center gap-1 rounded-md border border-red-200 bg-white px-2 text-xs font-medium text-red-700 hover:bg-red-50 whitespace-nowrap">
+                              <button type="button" onClick={() => void onDeleteNote(note)} className="inline-flex h-7 items-center gap-1 rounded-lg border border-rose-200 bg-white px-2 text-xs font-medium text-rose-700 hover:bg-rose-50 whitespace-nowrap">
                                 <X className="h-3 w-3" aria-hidden="true" /> Remove
                               </button>
                             </div>
@@ -4151,31 +4741,47 @@ ${rowsHtml}
         };
 
         return (
-          <section className="rounded-xl border border-slate-200 bg-white">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-6 py-4">
-              <div>
-                <h2 className="text-base font-semibold text-slate-900">Export Standalone HTML</h2>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  Self-contained HTML5 source with all {columns.length} active headers (including custom boxes) and {records.length} {records.length === 1 ? 'current record' : 'current records'} embedded
-                </p>
+          <section className="surface-card animate-rise">
+            <div className="card-topline" />
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 px-5 py-4 sm:px-6">
+              <div className="flex items-start gap-3">
+                <span className="card-head-icon">
+                  <FileCheck2 className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="font-display text-[17px] font-bold tracking-tight text-slate-900">Export Standalone HTML</h2>
+                    <span className="status-pill status-pill-teal">Self-contained</span>
+                  </div>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Self-contained HTML5 source with all {columns.length} active headers (including custom boxes) and {records.length} {records.length === 1 ? 'current record' : 'current records'} embedded
+                  </p>
+                </div>
               </div>
               <div className="flex flex-wrap items-center gap-3">
-                <div className="inline-flex items-center rounded-lg bg-slate-100 p-1">
-                  <button type="button" onClick={() => setExportMode('standalone')} className={`rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${exportMode === 'standalone' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>Complete HTML Form &amp; Table</button>
-                  <button type="button" onClick={() => setExportMode('table')} className={`rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${exportMode === 'table' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>HTML Table Only</button>
+                <div className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100/80 p-1">
+                  <button type="button" onClick={() => setExportMode('standalone')} className={`rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${exportMode === 'standalone' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>Complete HTML Form &amp; Table</button>
+                  <button type="button" onClick={() => setExportMode('table')} className={`rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${exportMode === 'table' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>HTML Table Only</button>
                 </div>
-                <button type="button" onClick={handleCopy} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0">
+                <button type="button" onClick={handleCopy} className="btn-secondary inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium whitespace-nowrap shrink-0">
                   {copied ? (<><Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" /> Copied HTML</>) : (<><Copy className="h-3.5 w-3.5" aria-hidden="true" /> Copy HTML</>)}
                 </button>
-                <button type="button" onClick={handleDownload} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 text-xs font-semibold text-white hover:bg-teal-800 whitespace-nowrap shrink-0">
+                <button type="button" onClick={handleDownload} className="btn-primary inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold whitespace-nowrap shrink-0">
                   <Download className="h-3.5 w-3.5" aria-hidden="true" /> Download .html
                 </button>
               </div>
             </div>
-            <div className="p-6">
-              <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-950">
-                <div className="flex items-center justify-between border-b border-slate-800 px-4 py-2.5 text-xs text-slate-400">
-                  <span className="font-mono">{exportMode === 'standalone' ? 'esic-claim-data-entry-form.html' : 'esic-claim-table-snippet.html'}</span>
+            <div className="p-5 sm:p-6">
+              <div className="overflow-hidden rounded-xl border border-slate-900/10 bg-[#070e1c] shadow-inner">
+                <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5 text-[11px] text-slate-400">
+                  <span className="inline-flex items-center gap-2 font-mono">
+                    <span className="flex items-center gap-1" aria-hidden="true">
+                      <span className="h-2 w-2 rounded-full bg-rose-400/70" />
+                      <span className="h-2 w-2 rounded-full bg-amber-400/70" />
+                      <span className="h-2 w-2 rounded-full bg-emerald-400/70" />
+                    </span>
+                    {exportMode === 'standalone' ? 'esic-claim-data-entry-form.html' : 'esic-claim-table-snippet.html'}
+                  </span>
                   <span className="font-mono tabular-nums">{htmlSource.split('\n').length} lines</span>
                 </div>
                 <pre className="register-scroll max-h-[560px] overflow-auto p-4 font-mono text-[12px] leading-relaxed text-slate-200"><code>{htmlSource}</code></pre>
@@ -4403,35 +5009,42 @@ ${rowsHtml}
 
         return (
           <div className="space-y-6">
-            <section className="rounded-xl border border-slate-200 bg-white">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-6 py-4">
-                <div>
-                  <h2 className="text-base font-semibold text-slate-900">Google Sheets Live Sync</h2>
-                  <p className="mt-0.5 text-xs text-slate-500">Permanently store your Web App URL and Sheet Tab Name before &amp; after publishing, then push or load exact register rows</p>
+            <section className="surface-card animate-rise">
+              <div className="card-topline" />
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 px-5 py-4 sm:px-6">
+                <div className="flex items-start gap-3">
+                  <span className="card-head-icon">
+                    <CloudUpload className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2 className="font-display text-[17px] font-bold tracking-tight text-slate-900">Google Sheets Live Sync</h2>
+                    <p className="mt-0.5 text-xs text-slate-500">Permanently store your Web App URL and Sheet Tab Name before &amp; after publishing, then push or load exact register rows</p>
+                  </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                   {isAuthLoading ? (
                     <span className="text-xs text-slate-500">Checking cloud session...</span>
                   ) : authUserEmail ? (
                     <div className="flex flex-wrap items-center gap-2.5 text-xs">
-                      <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700">
-                        <Lock className="h-3.5 w-3.5" aria-hidden="true" /> Permanent Cloud Sync ({authUserEmail})
+                      <span className="status-pill status-pill-emerald">
+                        <Lock className="h-3 w-3" aria-hidden="true" /> Cloud sync active
                       </span>
-                      <button type="button" onClick={() => void onSignOutGoogle()} className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap">
+                      <span className="font-mono text-[11px] text-slate-500">{authUserEmail}</span>
+                      <button type="button" onClick={() => void onSignOutGoogle()} className="btn-secondary inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap">
                         <LogOut className="h-3.5 w-3.5" aria-hidden="true" /> Sign Out
                       </button>
                     </div>
                   ) : (
-                    <button type="button" onClick={() => void onSignInGoogle()} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap">
+                    <button type="button" onClick={() => void onSignInGoogle()} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-slate-800 whitespace-nowrap">
                       <LogIn className="h-3.5 w-3.5" aria-hidden="true" /> Sign in with Google (Permanent Cloud Save)
                     </button>
                   )}
                 </div>
               </div>
 
-              <div className="p-6 space-y-5">
+              <div className="space-y-5 p-5 sm:p-6">
                 {!authUserEmail ? (
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-xs text-slate-600">
                     Your URL, Sheet Tab Name, and Notepad entries save locally right away. Sign in with Google above (when hosted online) to also save them permanently in Firebase Firestore so they stay stored both <span className="font-semibold text-slate-800">before and after publishing</span>.
                   </div>
                 ) : null}
@@ -4439,22 +5052,22 @@ ${rowsHtml}
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
                   <div className="flex flex-col gap-1.5 lg:col-span-2">
                     <div className="flex items-center justify-between gap-2">
-                      <label htmlFor="gs-webapp-url" className="text-xs font-semibold text-slate-700">Deployed Google Apps Script Web App URL</label>
+                      <label htmlFor="gs-webapp-url" className="field-label">Deployed Google Apps Script Web App URL</label>
                       {webAppUrl.trim() ? (
-                        <button type="button" onClick={handleCopySavedUrl} className="inline-flex items-center gap-1 text-[11px] font-medium text-teal-700 hover:underline whitespace-nowrap">
+                        <button type="button" onClick={handleCopySavedUrl} className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 hover:underline whitespace-nowrap">
                           {copiedUrl ? (<><Check className="h-3 w-3 text-emerald-700" aria-hidden="true" /> Copied URL</>) : (<><Copy className="h-3 w-3" aria-hidden="true" /> Copy URL</>)}
                         </button>
                       ) : null}
                     </div>
-                    <input id="gs-webapp-url" type="url" maxLength={MAX_WEB_APP_URL_LENGTH} value={webAppUrl} onChange={(e) => onWebAppUrlChange(e.target.value)} placeholder="https://script.google.com/macros/s/AKfycb.../exec" className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15" />
+                    <input id="gs-webapp-url" type="url" maxLength={MAX_WEB_APP_URL_LENGTH} value={webAppUrl} onChange={(e) => onWebAppUrlChange(e.target.value)} placeholder="https://script.google.com/macros/s/AKfycb.../exec" className="esic-input h-10 w-full px-3 font-mono text-xs text-slate-900 placeholder:text-slate-400" />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <label htmlFor="gs-sheet-name" className="text-xs font-semibold text-slate-700">Google Sheet Tab Name</label>
-                    <input id="gs-sheet-name" type="text" maxLength={MAX_SHEET_NAME_LENGTH} value={sheetName} onChange={(e) => onSheetNameChange(e.target.value)} placeholder="ESIC_Claims_Register" className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15" />
+                    <label htmlFor="gs-sheet-name" className="field-label">Google Sheet Tab Name</label>
+                    <input id="gs-sheet-name" type="text" maxLength={MAX_SHEET_NAME_LENGTH} value={sheetName} onChange={(e) => onSheetNameChange(e.target.value)} placeholder="ESIC_Claims_Register" className="esic-input h-10 w-full px-3 font-mono text-xs text-slate-900 placeholder:text-slate-400" />
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
                   <div className="text-xs text-slate-600">
                     {settingsSavedAt ? (
                       <span>Permanently saved on <span className="font-mono tabular-nums text-slate-800">{new Date(settingsSavedAt).toLocaleString()}</span></span>
@@ -4469,21 +5082,21 @@ ${rowsHtml}
                 </div>
 
                 {syncMessage ? (
-                  <div role="status" className={`rounded-lg border px-4 py-3 text-xs font-medium ${syncMessage.tone === 'error' ? 'border-red-200 bg-red-50 text-red-800' : 'border-emerald-200 bg-emerald-50 text-emerald-800'}`}>
+                  <div role="status" className={`rounded-xl border px-4 py-3 text-xs font-medium ${syncMessage.tone === 'error' ? 'border-rose-200 bg-rose-50 text-rose-800' : 'border-emerald-200 bg-emerald-50 text-emerald-800'}`}>
                     {syncMessage.text}
                   </div>
                 ) : null}
 
                 <div className="flex flex-wrap items-center gap-3 border-t border-slate-200 pt-4">
-                  <button type="button" onClick={handlePushToGoogleSheet} disabled={isPushing || isPulling} className="inline-flex h-10 items-center gap-2 rounded-lg bg-teal-700 px-4 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-50 whitespace-nowrap shrink-0">
+                  <button type="button" onClick={handlePushToGoogleSheet} disabled={isPushing || isPulling} className="btn-primary inline-flex h-10 items-center gap-2 rounded-lg px-4 text-xs font-semibold disabled:opacity-50 whitespace-nowrap shrink-0">
                     {isPushing ? <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" /> : <CloudUpload className="h-4 w-4" aria-hidden="true" />}
                     Sync to Google Sheet ({records.length} Rows)
                   </button>
-                  <button type="button" onClick={() => handlePullFromGoogleSheet('replace')} disabled={isPushing || isPulling} className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50 whitespace-nowrap shrink-0">
+                  <button type="button" onClick={() => handlePullFromGoogleSheet('replace')} disabled={isPushing || isPulling} className="btn-secondary inline-flex h-10 items-center gap-2 rounded-lg px-4 text-xs font-semibold disabled:opacity-50 whitespace-nowrap shrink-0">
                     {isPulling ? <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" /> : <CloudDownload className="h-4 w-4" aria-hidden="true" />}
                     Load from Sheet (Replace Local)
                   </button>
-                  <button type="button" onClick={() => handlePullFromGoogleSheet('merge')} disabled={isPushing || isPulling} className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 whitespace-nowrap shrink-0">
+                  <button type="button" onClick={() => handlePullFromGoogleSheet('merge')} disabled={isPushing || isPulling} className="btn-secondary inline-flex h-10 items-center gap-2 rounded-lg px-4 text-xs font-medium disabled:opacity-50 whitespace-nowrap shrink-0">
                     <CloudDownload className="h-4 w-4" aria-hidden="true" /> Load &amp; Append Rows
                   </button>
                 </div>
@@ -4492,23 +5105,32 @@ ${rowsHtml}
 
             <PermanentNotepad notes={notes} isCloudSignedIn={Boolean(authUserEmail)} isSavingNote={isSavingNote} onSaveNewNote={onSaveNewNote} onUpdateNote={onUpdateNote} onDeleteNote={onDeleteNote} onSignInGoogle={onSignInGoogle} />
 
-            <section className="rounded-xl border border-slate-200 bg-white">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-6 py-4">
-                <div>
-                  <h2 className="text-base font-semibold text-slate-900">Auto-Updating Google Apps Script (Code.gs)</h2>
-                  <p className="mt-0.5 text-xs text-slate-500">Generated code maps {columns.length} claim columns and syncs Remark plus each implant row to a separate “_Implants” tab whenever you push records.</p>
+            <section className="surface-card animate-rise">
+              <div className="card-topline" />
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 px-5 py-4 sm:px-6">
+                <div className="flex items-start gap-3">
+                  <span className="card-head-icon">
+                    <FileText className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="font-display text-[17px] font-bold tracking-tight text-slate-900">Auto-Updating Google Apps Script (Code.gs)</h2>
+                      <span className="status-pill status-pill-sky">Auto-generated</span>
+                    </div>
+                    <p className="mt-0.5 text-xs text-slate-500">Generated code maps {columns.length} claim columns and syncs Remark plus each implant row to a separate “_Implants” tab whenever you push records.</p>
+                  </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <button type="button" onClick={handleCopyCode} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 text-xs font-semibold text-white hover:bg-teal-800 whitespace-nowrap shrink-0">
+                  <button type="button" onClick={handleCopyCode} className="btn-primary inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold whitespace-nowrap shrink-0">
                     {copiedScript ? (<><Check className="h-3.5 w-3.5" aria-hidden="true" /> Copied Code.gs</>) : (<><Copy className="h-3.5 w-3.5" aria-hidden="true" /> Copy Apps Script</>)}
                   </button>
-                  <button type="button" onClick={handleDownloadScript} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0">
+                  <button type="button" onClick={handleDownloadScript} className="btn-secondary inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium whitespace-nowrap shrink-0">
                     <Download className="h-3.5 w-3.5" aria-hidden="true" /> Download Code.gs
                   </button>
                 </div>
               </div>
 
-              <div className="border-b border-slate-200 bg-slate-50/70 px-6 py-4">
+              <div className="border-b border-slate-200 bg-slate-50/70 px-5 py-4 sm:px-6">
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-slate-700">Click any header to inspect &amp; highlight its exact Google Sheet column mapping</span>
                   {selectedHeaderKey ? <button type="button" onClick={() => setSelectedHeaderKey(null)} className="text-xs font-medium text-teal-700 hover:underline">Clear highlight</button> : null}
@@ -4517,7 +5139,7 @@ ${rowsHtml}
                   {columns.map((col, idx) => {
                     const isSelected = selectedHeaderKey === col.key;
                     return (
-                      <button key={col.key} type="button" onClick={() => setSelectedHeaderKey(isSelected ? null : col.key)} className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs whitespace-nowrap ${isSelected ? 'border-teal-700 bg-teal-700 text-white font-semibold' : col.isCustom ? 'border-teal-200 bg-teal-50/60 text-teal-900 hover:border-teal-400' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'}`}>
+                      <button key={col.key} type="button" onClick={() => setSelectedHeaderKey(isSelected ? null : col.key)} className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs whitespace-nowrap transition-colors ${isSelected ? 'border-teal-700 bg-teal-700 text-white font-semibold shadow-sm' : col.isCustom ? 'border-teal-200 bg-teal-50/60 text-teal-900 hover:border-teal-400' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'}`}>
                         <span className="font-mono text-[10px] opacity-75">{columnIndexToLetter(idx)}</span>
                         <span>{col.header}{col.formContext ? ` (${col.formContext})` : ''}</span>
                       </button>
@@ -4526,16 +5148,23 @@ ${rowsHtml}
                 </div>
               </div>
 
-              <div className="p-6 space-y-5">
+              <div className="space-y-5 p-5 sm:p-6">
                 <ol className="grid grid-cols-1 gap-3 text-xs text-slate-600 sm:grid-cols-2 lg:grid-cols-4">
-                  <li className="rounded-lg border border-slate-200 p-3"><div className="font-semibold text-slate-900">1. Open Apps Script</div><p className="mt-1">In Google Sheets, click Extensions → Apps Script.</p></li>
-                  <li className="rounded-lg border border-slate-200 p-3"><div className="font-semibold text-slate-900">2. Paste &amp; Save</div><p className="mt-1">Replace Code.gs with the script below and press Ctrl+S.</p></li>
-                  <li className="rounded-lg border border-slate-200 p-3"><div className="font-semibold text-slate-900">3. Deploy Web App</div><p className="mt-1">Deploy → New deployment → Web app → Execute as Me → Access: Anyone.</p></li>
-                  <li className="rounded-lg border border-slate-200 p-3"><div className="font-semibold text-slate-900">4. Paste, Save &amp; Sync</div><p className="mt-1">Paste the Web App URL above, click Save Permanently, and push records. Remark/implant rows sync to a separate tab.</p></li>
+                  <li className="rounded-xl border border-slate-200 bg-slate-50/60 p-3"><div className="flex items-center gap-2 font-semibold text-slate-900"><span className="section-index !h-6 !w-6 !text-[9px]">01</span>Open Apps Script</div><p className="mt-1.5">In Google Sheets, click Extensions → Apps Script.</p></li>
+                  <li className="rounded-xl border border-slate-200 bg-slate-50/60 p-3"><div className="flex items-center gap-2 font-semibold text-slate-900"><span className="section-index !h-6 !w-6 !text-[9px]">02</span>Paste &amp; Save</div><p className="mt-1.5">Replace Code.gs with the script below and press Ctrl+S.</p></li>
+                  <li className="rounded-xl border border-slate-200 bg-slate-50/60 p-3"><div className="flex items-center gap-2 font-semibold text-slate-900"><span className="section-index !h-6 !w-6 !text-[9px]">03</span>Deploy Web App</div><p className="mt-1.5">Deploy → New deployment → Web app → Execute as Me → Access: Anyone.</p></li>
+                  <li className="rounded-xl border border-slate-200 bg-slate-50/60 p-3"><div className="flex items-center gap-2 font-semibold text-slate-900"><span className="section-index !h-6 !w-6 !text-[9px]">04</span>Paste, Save &amp; Sync</div><p className="mt-1.5">Paste the Web App URL above, click Save Permanently, and push records. Remark/implant rows sync to a separate tab.</p></li>
                 </ol>
-                <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-950">
-                  <div className="flex items-center justify-between border-b border-slate-800 px-4 py-2.5 text-xs text-slate-400">
-                    <span className="font-mono">Code.gs — {sheetName || 'ESIC_Claims_Register'}</span>
+                <div className="overflow-hidden rounded-xl border border-slate-900/10 bg-[#070e1c] shadow-inner">
+                  <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5 text-[11px] text-slate-400">
+                    <span className="inline-flex items-center gap-2 font-mono">
+                      <span className="flex items-center gap-1" aria-hidden="true">
+                        <span className="h-2 w-2 rounded-full bg-rose-400/70" />
+                        <span className="h-2 w-2 rounded-full bg-amber-400/70" />
+                        <span className="h-2 w-2 rounded-full bg-emerald-400/70" />
+                      </span>
+                      Code.gs — {sheetName || 'ESIC_Claims_Register'}
+                    </span>
                     <span className="font-mono tabular-nums">{columns.length} columns · {scriptCode.split('\n').length} lines</span>
                   </div>
                   <pre className="register-scroll max-h-[500px] overflow-auto p-4 font-mono text-[12px] leading-relaxed text-slate-200"><code>{scriptCode}</code></pre>
@@ -4688,6 +5317,21 @@ ${rowsHtml}
           () => calculateApprovedExtensionDays(formData.doa || '', formData.extensionApprovedUpTo || ''),
           [formData.doa, formData.extensionApprovedUpTo]
         );
+
+        const formCompletion = useMemo(() => {
+          const activeKeys = columns.map((col) => col.key);
+          const total = activeKeys.length;
+          const filled = activeKeys.filter((key) => {
+            if (key === 'remarkAndImplants') {
+              return Boolean(
+                String(formData.admissionRemark ?? '').trim() ||
+                  String(formData.admissionImplantsJson ?? '').trim()
+              );
+            }
+            return String(formData[key] ?? '').trim() !== '';
+          }).length;
+          return { total, filled, pct: total > 0 ? Math.round((filled / total) * 100) : 0 };
+        }, [columns, formData]);
 
         const inlinePreviewDays = useMemo(
           () =>
@@ -4937,7 +5581,7 @@ ${rowsHtml}
           const isManualSelectActive = Boolean(manualSelectKeys[col.key]);
           const isRenamingThis = Boolean(col.isCustom && col.customId && renamingCustomId === col.customId);
 
-          const baseInputClass = `w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15 ${
+          const baseInputClass = `esic-input w-full px-3 text-sm text-slate-900 placeholder:text-slate-400 ${
             col.mono ? 'font-mono tabular-nums text-[13px]' : ''
           } ${col.align === 'right' ? 'text-right' : ''}`;
 
@@ -4987,7 +5631,7 @@ ${rowsHtml}
                 ) : (
                   <label
                     htmlFor={inputId}
-                    className="flex min-w-0 items-baseline gap-1 text-xs font-semibold text-slate-700"
+                    className="field-label flex min-w-0 items-baseline gap-1"
                   >
                     <span className="truncate">
                       {col.header}
@@ -5063,7 +5707,7 @@ ${rowsHtml}
                       setRemarkImplantsMode('choose');
                       setIsRemarkImplantsOpen(true);
                     }}
-                    className="flex h-10 flex-1 min-w-0 items-center justify-between gap-2 rounded-lg border border-slate-300 bg-white px-3 text-left text-sm transition-colors hover:border-teal-700 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15"
+                    className="esic-input flex h-10 flex-1 min-w-0 items-center justify-between gap-2 px-3 text-left text-sm"
                   >
                     <span
                       className={`truncate ${
@@ -5194,21 +5838,45 @@ ${rowsHtml}
         };
 
         return (
-          <section className="rounded-xl border border-slate-200 bg-white">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-6 py-4">
-              <div>
-                <h2 className="text-base font-semibold text-slate-900">
-                  {isEditing
-                    ? `Edit Claim Record${editingLabel ? ` — ${editingLabel}` : ''}`
-                    : 'New ESIC Claim Entry'}
-                </h2>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  {columns.length} active register columns · Age derives from DOB · Deduction computes automatically
-                </p>
+          <section className={`surface-card animate-rise ${isEditing ? 'ring-1 ring-amber-300/60' : ''}`}>
+            <div className="card-topline" />
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 bg-gradient-to-r from-white via-white to-teal-50/40 px-5 py-4 sm:px-6">
+              <div className="flex items-start gap-3">
+                <span className="card-head-icon">
+                  {isEditing ? (
+                    <Pencil className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <ClipboardList className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </span>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="font-display text-[17px] font-bold tracking-tight text-slate-900">
+                      {isEditing
+                        ? `Edit Claim Record${editingLabel ? ` — ${editingLabel}` : ''}`
+                        : 'New ESIC Claim Entry'}
+                    </h2>
+                    {isEditing ? <span className="status-pill status-pill-amber">Editing</span> : null}
+                  </div>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10.5px] font-semibold text-slate-600">
+                      <span className="h-1.5 w-1.5 rounded-full bg-teal-500" aria-hidden="true" />
+                      {columns.length} active columns
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10.5px] font-semibold text-slate-600">
+                      <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" aria-hidden="true" />
+                      {SECTION_DEFINITIONS.length} sections
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10.5px] font-semibold text-slate-600">
+                      <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true" />
+                      Auto age &amp; deduction
+                    </span>
+                  </div>
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0">
+                <label className="btn-secondary inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg px-3 text-xs font-semibold whitespace-nowrap shrink-0">
                   <input
                     type="checkbox"
                     checked={showAddBoxBuilder}
@@ -5222,14 +5890,14 @@ ${rowsHtml}
                 </label>
 
                 <div
-                  className="inline-flex items-center rounded-lg bg-slate-100 p-1"
+                  className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100/80 p-1"
                   role="group"
                   aria-label="Form layout order"
                 >
                   <button
                     type="button"
                     onClick={() => setLayoutMode('grouped')}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                    className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                       layoutMode === 'grouped'
                         ? 'bg-white text-slate-900 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
@@ -5240,7 +5908,7 @@ ${rowsHtml}
                   <button
                     type="button"
                     onClick={() => setLayoutMode('sequential')}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                    className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                       layoutMode === 'sequential'
                         ? 'bg-white text-slate-900 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
@@ -5252,8 +5920,64 @@ ${rowsHtml}
               </div>
             </div>
 
+            {isEditing ? (
+              <div className="no-print flex flex-wrap items-center justify-between gap-2 border-b border-amber-200/70 bg-gradient-to-r from-amber-50 via-amber-50/70 to-white px-5 py-2 sm:px-6">
+                <span className="inline-flex items-center gap-2 text-xs font-medium text-amber-900">
+                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-amber-100 text-amber-800">
+                    <Pencil className="h-3 w-3" aria-hidden="true" />
+                  </span>
+                  Editing <span className="font-semibold">{editingLabel || 'this record'}</span> — changes update the register, exports and synced data.
+                </span>
+                <button
+                  type="button"
+                  onClick={onCancelEdit}
+                  className="whitespace-nowrap text-xs font-semibold text-amber-900 underline decoration-amber-400/60 underline-offset-2 transition-colors hover:decoration-amber-600"
+                >
+                  Discard changes
+                </button>
+              </div>
+            ) : null}
+
+            {layoutMode === 'grouped' ? (
+              <div className="no-print section-jump-scroll flex flex-nowrap items-center gap-2 overflow-x-auto border-b border-slate-200/70 bg-slate-50/70 px-5 py-2.5 sm:px-6">
+                <span className="mr-1 shrink-0 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                  Jump to
+                </span>
+                {SECTION_DEFINITIONS.map((section, sectionIndex) => {
+                  const sectionCustomCols = customColumns.filter((c) => c.group === section.group);
+                  const sectionKeys = [
+                    ...section.baseOrder.filter((k) => !hiddenBaseKeys.includes(k)),
+                    ...sectionCustomCols.map((c) => c.key),
+                  ];
+                  const filledCount = sectionKeys.filter(
+                    (k) => String(formData[k] ?? '').trim() !== ''
+                  ).length;
+                  return (
+                    <button
+                      key={section.group}
+                      type="button"
+                      onClick={() => {
+                        const el = document.getElementById(`form-section-${section.group}`);
+                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }}
+                      className="section-jump shrink-0"
+                      title={section.title}
+                    >
+                      <span className="section-jump-chip">
+                        {String(sectionIndex + 1).padStart(2, '0')}
+                      </span>
+                      <span>{section.title.replace(/^\d+\.\s*/, '')}</span>
+                      <span className="section-jump-count">
+                        {filledCount}/{sectionKeys.length}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
+
             {showAddBoxBuilder ? (
-              <div className="border-b border-slate-200 bg-slate-50/90 px-6 py-5 space-y-5">
+              <div className="border-b border-slate-200 bg-slate-50/90 px-5 py-5 space-y-5 sm:px-6">
                 <div>
                   <h3 className="text-sm font-semibold text-slate-900">
                     Add / Remove ESIC Claim Entry Box &amp; Header Name
@@ -5360,7 +6084,7 @@ ${rowsHtml}
                         }
                       }}
                       placeholder="Type any manual header name (e.g., Ward No., TPA Name, Doctor Remark)..."
-                      className="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15"
+                      className="esic-input h-9 w-full px-3 text-xs text-slate-900 placeholder:text-slate-400"
                     />
                   </div>
 
@@ -5372,7 +6096,7 @@ ${rowsHtml}
                       id="custom-header-type"
                       value={customTypeInput}
                       onChange={(e) => setCustomTypeInput(e.target.value)}
-                      className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15"
+                      className="esic-input h-9 px-3 text-xs text-slate-900"
                     >
                       <option value="text">Text</option>
                       <option value="number">Number / Amount</option>
@@ -5505,7 +6229,7 @@ ${rowsHtml}
 
               {layoutMode === 'grouped' ? (
                 <div className="divide-y divide-slate-200/80">
-                  {SECTION_DEFINITIONS.map((section) => {
+                  {SECTION_DEFINITIONS.map((section, sectionIndex) => {
                     const sectionCustomCols = customColumns.filter((c) => c.group === section.group);
                     const orderedKeys = [
                       ...section.baseOrder.filter((k) => !hiddenBaseKeys.includes(k)),
@@ -5513,16 +6237,24 @@ ${rowsHtml}
                     ];
 
                     return (
-                      <fieldset key={section.group} className="px-6 py-6">
-                        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-                          <div>
-                            <legend className="text-sm font-semibold text-slate-900">
-                              {section.title}
-                            </legend>
-                            <p className="mt-0.5 text-xs text-slate-500">{section.subtitle}</p>
+                      <fieldset key={section.group} id={`form-section-${section.group}`} className={`relative scroll-mt-28 px-5 py-6 sm:px-6 ${sectionIndex % 2 === 1 ? 'bg-slate-50/40' : ''}`}>
+                        <div className="form-section-head mb-5 flex flex-wrap items-start justify-between gap-3">
+                          <div className="flex items-start gap-3">
+                            <span className="section-index" aria-hidden="true">
+                              {String(sectionIndex + 1).padStart(2, '0')}
+                            </span>
+                            <div>
+                              <div className="font-display text-sm font-bold tracking-tight text-slate-900">
+                                {section.title}
+                              </div>
+                              <p className="mt-0.5 text-xs text-slate-500">{section.subtitle}</p>
+                            </div>
                           </div>
 
                           <div className="flex items-center gap-3">
+                            <span className="hidden items-center rounded-full border border-slate-200 bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-500 sm:inline-flex">
+                              {orderedKeys.length} {orderedKeys.length === 1 ? 'field' : 'fields'}
+                            </span>
                             {['patient', 'admission', 'extension', 'billing'].includes(section.group) ? (
                               <button
                                 type="button"
@@ -5540,7 +6272,7 @@ ${rowsHtml}
                                   if (validationError) setValidationError(null);
                                 }}
                                 aria-label={`Clear ${section.title} fields`}
-                                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap"
+                                className="btn-secondary inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap"
                               >
                                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                                 Clear Section
@@ -5567,7 +6299,7 @@ ${rowsHtml}
                             All boxes in this section were removed. Enable &ldquo;Add / Remove Box &amp; Header Name&rdquo; above to restore or add boxes.
                           </p>
                         ) : (
-                          <div className="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                          <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                             {orderedKeys.map((key) => {
                               const col = columnMap.get(key);
                               if (!col) return null;
@@ -5658,7 +6390,7 @@ ${rowsHtml}
                                       setInlineSendDate(e.target.value);
                                       setInlineApproveError(null);
                                     }}
-                                    className="h-9 rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15"
+                                    className="esic-input h-9 px-3 font-mono text-xs text-slate-900"
                                   />
                                 </div>
                                 <div className="flex flex-col gap-1">
@@ -5678,7 +6410,7 @@ ${rowsHtml}
                                       setInlineApprovedDate(e.target.value);
                                       setInlineApproveError(null);
                                     }}
-                                    className="h-9 rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15"
+                                    className="esic-input h-9 px-3 font-mono text-xs text-slate-900"
                                   />
                                 </div>
 
@@ -5734,7 +6466,7 @@ ${rowsHtml}
                       Fields arranged in exact 1-to-{columns.length} column sequence matching the register table, Excel export, and Google Sync headers.
                     </p>
                   </div>
-                  <div className="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                  <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
                     {columns.map((col) => {
                       const spanClass =
                         col.key === 'address' || col.key === 'diagnosis' || col.key === 'remarkAndImplants'
@@ -5746,12 +6478,12 @@ ${rowsHtml}
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/70 px-6 py-4 rounded-b-xl">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-gradient-to-r from-slate-50 via-white to-teal-50/50 px-5 py-4 sm:px-6">
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={onReset}
-                    className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap shrink-0"
+                    className="btn-secondary inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium whitespace-nowrap shrink-0"
                   >
                     <RotateCcw className="h-4 w-4" aria-hidden="true" />
                     Reset Fields
@@ -5767,12 +6499,24 @@ ${rowsHtml}
                   ) : null}
                 </div>
 
+                <div className="hidden flex-1 items-center justify-center gap-3 px-3 md:flex">
+                  <div className="h-1.5 w-full max-w-[170px] overflow-hidden rounded-full bg-slate-200/80">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-teal-600 via-teal-500 to-emerald-400 transition-[width] duration-300"
+                      style={{ width: `${formCompletion.pct}%` }}
+                    />
+                  </div>
+                  <span className="font-mono text-[10.5px] font-semibold text-slate-500 whitespace-nowrap">
+                    {formCompletion.filled}/{formCompletion.total} · {formCompletion.pct}% filled
+                  </span>
+                </div>
+
                 <div className="flex flex-wrap items-center gap-3">
                   {!isEditing ? (
                     <button
                       type="button"
                       onClick={() => validateAndSubmit(true)}
-                      className="inline-flex h-10 items-center gap-2 rounded-lg border border-teal-700/30 bg-teal-50/60 px-4 text-sm font-medium text-teal-900 transition-colors hover:bg-teal-100/70 whitespace-nowrap shrink-0"
+                      className="btn-soft inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium whitespace-nowrap shrink-0"
                     >
                       <Plus className="h-4 w-4" aria-hidden="true" />
                       Save &amp; Add Next
@@ -5780,7 +6524,7 @@ ${rowsHtml}
                   ) : null}
                   <button
                     type="submit"
-                    className="inline-flex h-10 items-center gap-2 rounded-lg bg-teal-700 px-5 text-sm font-semibold text-white transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 whitespace-nowrap shrink-0"
+                    className="btn-primary inline-flex h-10 items-center gap-2 rounded-lg px-5 text-sm font-semibold whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
                   >
                     <Check className="h-4 w-4" aria-hidden="true" />
                     {isEditing ? 'Update Record' : 'Save Record'}
@@ -5835,7 +6579,7 @@ ${rowsHtml}
                       type="date"
                       value={queryDateDraft}
                       onChange={(e) => { setQueryDateDraft(e.target.value); setQueryFlowError(null); }}
-                      className="mt-1 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15"
+                      className="esic-input mt-1 h-10 w-full px-3 font-mono text-sm text-slate-900"
                       autoFocus
                     />
                   </div>
@@ -5887,7 +6631,7 @@ ${rowsHtml}
                           type="date"
                           value={queryResolveDraft}
                           onChange={(e) => { setQueryResolveDraft(e.target.value); setQueryFlowError(null); }}
-                          className="mt-1 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15"
+                          className="esic-input mt-1 h-10 w-full px-3 font-mono text-sm text-slate-900"
                           autoFocus
                         />
                       </div>
@@ -5926,6 +6670,18 @@ ${rowsHtml}
         if (s.includes('e-bill') || s.includes('submit')) return 'text-teal-700 font-medium';
         if (s.includes('discharge')) return 'text-slate-600 font-medium';
         return 'text-slate-800 font-medium';
+      }
+
+      function getStatusPillClass(status) {
+        const s = String(status || '').toLowerCase();
+        if (s.includes('extension approved') || s.includes('settled') || s.includes('approved')) return 'status-pill-emerald';
+        if (s.includes('query') || s.includes('extension send')) return 'status-pill-amber';
+        if (s.includes('reject')) return 'status-pill-rose';
+        if (s.includes('e-bill')) return 'status-pill-teal';
+        if (s.includes('hard-copy')) return 'status-pill-sky';
+        if (s.includes('discharge')) return 'status-pill-slate';
+        if (s.includes('admitted')) return 'status-pill-violet';
+        return 'status-pill-slate';
       }
 
       function ClaimTable({
@@ -6093,28 +6849,39 @@ ${rowsHtml}
           }
 
           if (col.key === 'status') {
-            return <span className={getStatusTextClass(raw)}>{raw}</span>;
+            return <span className={`status-pill ${getStatusPillClass(raw)}`}>{raw}</span>;
           }
 
           return raw;
         };
 
         return (
-          <section className="rounded-xl border border-slate-200 bg-white">
-            <div className="no-print flex flex-col gap-4 border-b border-slate-200 px-6 py-4">
+          <section className="surface-card animate-rise animate-rise-delay-2">
+            <div className="card-topline" />
+            <div className="no-print flex flex-col gap-4 border-b border-slate-200/80 px-5 py-4 sm:px-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-base font-semibold text-slate-900">
-                    {compactHeader ? 'Entered Records Register' : 'ESIC Claims Master Register'}
-                  </h2>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    Showing {visibleColumns.length} of {columns.length} columns · Select any patient checkbox to open Extension, Form P II, or Permission Letter
-                  </p>
+                <div className="flex items-start gap-3">
+                  <span className="card-head-icon">
+                    <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="font-display text-[17px] font-bold tracking-tight text-slate-900">
+                        {compactHeader ? 'Entered Records Register' : 'ESIC Claims Master Register'}
+                      </h2>
+                      <span className="status-pill status-pill-slate">
+                        <span className="font-mono tabular-nums">{filteredRecords.length}</span> shown
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      Showing {visibleColumns.length} of {columns.length} columns · Select any patient checkbox to open Extension, Form P II, or Permission Letter
+                    </p>
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
                   {selectedRecord ? (
-                    <div className="inline-flex flex-wrap items-center gap-1.5 rounded-lg border border-teal-700/30 bg-teal-50 px-2.5 py-1">
+                    <div className="inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-teal-700/25 bg-teal-50/80 px-2.5 py-1">
                       <span className="max-w-[180px] truncate text-xs font-medium text-teal-950">
                         {selectedRecord.patientName || selectedRecord.claimId || `SR ${selectedRecord.srNo}`}
                       </span>
@@ -6154,7 +6921,7 @@ ${rowsHtml}
                     </div>
                   ) : null}
 
-                  <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap shrink-0">
+                  <label className="btn-secondary inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-xs font-medium whitespace-nowrap shrink-0">
                     <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                     Import CSV
                     <input
@@ -6169,7 +6936,7 @@ ${rowsHtml}
                     type="button"
                     onClick={onExportExcel}
                     disabled={records.length === 0}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-teal-700/30 bg-teal-50/70 px-3 text-xs font-semibold text-teal-900 transition-colors hover:bg-teal-100/70 disabled:opacity-40 whitespace-nowrap shrink-0"
+                    className="btn-soft inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold disabled:opacity-40 whitespace-nowrap shrink-0"
                   >
                     <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
                     Export Excel
@@ -6179,7 +6946,7 @@ ${rowsHtml}
                     type="button"
                     onClick={onExportCsv}
                     disabled={records.length === 0}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 disabled:opacity-40 whitespace-nowrap shrink-0"
+                    className="btn-secondary inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-medium disabled:opacity-40 whitespace-nowrap shrink-0"
                   >
                     <Download className="h-3.5 w-3.5" aria-hidden="true" />
                     Export CSV
@@ -6189,7 +6956,7 @@ ${rowsHtml}
                     type="button"
                     onClick={() => window.print()}
                     disabled={records.length === 0}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 disabled:opacity-40 whitespace-nowrap shrink-0"
+                    className="btn-secondary inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-medium disabled:opacity-40 whitespace-nowrap shrink-0"
                   >
                     <Printer className="h-3.5 w-3.5" aria-hidden="true" />
                     Print
@@ -6246,7 +7013,7 @@ ${rowsHtml}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search Claim ID, Patient, Area, IP No., Diagnosis..."
                       aria-label="Search claim records"
-                      className="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15"
+                      className="esic-input h-9 w-full pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400"
                     />
                   </div>
 
@@ -6254,7 +7021,7 @@ ${rowsHtml}
                     value={statusFilter}
                     onChange={(e) => onStatusFilterChange(e.target.value)}
                     aria-label="Filter by claim status"
-                    className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15"
+                    className="esic-input h-9 px-3 text-xs font-medium text-slate-700"
                   >
                     <option value="all">All Statuses</option>
                     {uniqueStatuses.map((status) => (
@@ -6266,7 +7033,7 @@ ${rowsHtml}
                 </div>
 
                 <div
-                  className="flex items-center gap-1 overflow-x-auto rounded-lg bg-slate-100 p-1"
+                  className="flex items-center gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 p-1"
                   role="tablist"
                   aria-label="Column visibility filter"
                 >
@@ -6277,7 +7044,7 @@ ${rowsHtml}
                       role="tab"
                       aria-selected={columnFilter === tab.id}
                       onClick={() => setColumnFilter(tab.id)}
-                      className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                      className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                         columnFilter === tab.id
                           ? 'bg-white text-slate-900 shadow-xs'
                           : 'text-slate-600 hover:text-slate-900'
@@ -6323,13 +7090,13 @@ ${rowsHtml}
               </div>
             ) : (
               <div className="print-table-wrap register-scroll overflow-x-auto">
-                <table className="w-full border-collapse text-left text-xs">
+                <table className="register-table w-full border-collapse text-left text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-100/90 text-slate-700">
+                    <tr className="border-b border-white/10">
                       <th
                         scope="col"
                         style={{ width: '44px', minWidth: '44px' }}
-                        className="no-print border-r border-slate-200/70 px-2.5 py-3 text-center font-semibold md:sticky md:left-0 md:z-20 md:bg-slate-100"
+                        className="no-print sticky-head-cell border-r border-white/10 px-2.5 py-3 text-center font-semibold md:sticky md:left-0 md:z-20"
                       >
                         <span className="sr-only">Select patient for Extension Proforma</span>
                       </th>
@@ -6341,13 +7108,13 @@ ${rowsHtml}
                             key={col.key}
                             scope="col"
                             style={{ minWidth: col.minWidth }}
-                            className={`border-r border-slate-200/70 px-3 py-3 font-semibold whitespace-nowrap ${
+                            className={`border-r border-white/10 px-3 py-3 font-semibold whitespace-nowrap ${
                               col.align === 'right' ? 'text-right' : 'text-left'
                             } ${
                               isStickySr
-                                ? 'md:sticky md:left-[44px] md:z-20 md:bg-slate-100'
+                                ? 'sticky-head-cell md:sticky md:left-[44px] md:z-20'
                                 : isStickyClaim
-                                  ? 'md:sticky md:left-[116px] md:z-20 md:bg-slate-100 md:shadow-[2px_0_4px_-2px_rgba(15,23,42,0.08)]'
+                                  ? 'sticky-head-cell md:sticky md:left-[116px] md:z-20 md:shadow-[2px_0_12px_-2px_rgba(2,6,23,0.5)]'
                                   : ''
                             }`}
                           >
@@ -6357,13 +7124,13 @@ ${rowsHtml}
                       })}
                       <th
                         scope="col"
-                        className="no-print sticky right-0 z-20 bg-slate-100 px-3 py-3 text-right font-semibold text-slate-700 whitespace-nowrap shadow-[-2px_0_4px_-2px_rgba(15,23,42,0.08)]"
+                        className="no-print sticky right-0 z-20 sticky-head-cell px-3 py-3 text-right font-semibold whitespace-nowrap shadow-[-2px_0_12px_-2px_rgba(2,6,23,0.5)]"
                       >
                         Actions
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200/80">
+                  <tbody className="divide-y divide-slate-100">
                     {filteredRecords.map((record) => {
                       const isEditingRow = record.id === editingId;
                       const isCheckedRow = record.id === selectedRecordId;
@@ -6371,12 +7138,12 @@ ${rowsHtml}
                       const isEBillSubmitted =
                         String(record.status || '').trim().toLowerCase() === 'e-bill submitted';
                       const rowBg = isEBillSubmitted
-                        ? 'bg-emerald-100 hover:bg-emerald-200/70'
+                        ? 'bg-emerald-50 hover:bg-emerald-100/70'
                         : isHighlighted
-                          ? 'bg-teal-50/50'
-                          : 'bg-white hover:bg-slate-50/90';
+                          ? 'bg-teal-50/60'
+                          : 'bg-white hover:bg-slate-50/80';
                       const stickyBg = isEBillSubmitted
-                        ? 'md:bg-emerald-100 group-hover:md:bg-emerald-200'
+                        ? 'md:bg-emerald-50 group-hover:md:bg-emerald-100'
                         : isHighlighted
                           ? 'md:bg-teal-50'
                           : 'md:bg-white group-hover:md:bg-slate-50';
@@ -6423,9 +7190,9 @@ ${rowsHtml}
                           })}
 
                           <td
-                            className={`no-print sticky right-0 z-10 px-3 py-2 text-right whitespace-nowrap shadow-[-2px_0_4px_-2px_rgba(15,23,42,0.06)] ${
+                            className={`table-actions no-print sticky right-0 z-10 px-3 py-2 text-right whitespace-nowrap shadow-[-2px_0_12px_-2px_rgba(15,23,42,0.12)] ${
                               isEBillSubmitted
-                                ? 'bg-emerald-100 group-hover:bg-emerald-200'
+                                ? 'bg-emerald-50 group-hover:bg-emerald-100'
                                 : isHighlighted
                                   ? 'bg-teal-50'
                                   : 'bg-white group-hover:bg-slate-50'
@@ -6458,7 +7225,7 @@ ${rowsHtml}
                                   onClick={() => onView(record)}
                                   title="View record details"
                                   aria-label={`View ${record.patientName || record.claimId || 'record'}`}
-                                  className="inline-flex h-7 w-7 items-center justify-center rounded-md text-teal-700 transition-colors hover:bg-teal-50 hover:text-teal-900"
+                                  className="icon-btn text-teal-700 hover:bg-teal-50 hover:text-teal-900"
                                 >
                                   <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                                 </button>
@@ -6467,7 +7234,7 @@ ${rowsHtml}
                                   onClick={() => onEdit(record)}
                                   title="Edit record"
                                   aria-label={`Edit ${record.patientName || record.claimId || 'record'}`}
-                                  className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-200/70 hover:text-slate-900"
+                                  className="icon-btn"
                                 >
                                   <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                                 </button>
@@ -6476,7 +7243,7 @@ ${rowsHtml}
                                   onClick={() => onDuplicate(record)}
                                   title="Duplicate record"
                                   aria-label={`Duplicate ${record.patientName || record.claimId || 'record'}`}
-                                  className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-200/70 hover:text-slate-900"
+                                  className="icon-btn"
                                 >
                                   <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                                 </button>
@@ -6485,7 +7252,7 @@ ${rowsHtml}
                                   onClick={() => setConfirmDeleteId(record.id)}
                                   title="Delete record"
                                   aria-label={`Delete ${record.patientName || record.claimId || 'record'}`}
-                                  className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-red-50 hover:text-red-700"
+                                  className="icon-btn icon-btn--danger"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                                 </button>
@@ -7527,96 +8294,129 @@ ${rowsHtml}
           { id: 'html', label: 'HTML Export' },
         ];
 
+        const viewMeta =
+          activeView === 'entry'
+            ? {
+                eyebrow: 'Data Entry',
+                title: 'ESIC Patient & Claim Data Entry',
+                subtitle:
+                  'Capture admissions, referral validity and billing in one guided workspace. Age and deduction calculations update as you type.',
+              }
+            : activeView === 'register'
+              ? {
+                  eyebrow: 'Master Register',
+                  title: 'ESIC Claims Master Register',
+                  subtitle:
+                    'Search, filter and act on every claim. Select a patient to open Extension, Form P II or a Permission Letter.',
+                }
+              : activeView === 'googleSync'
+                ? {
+                    eyebrow: 'Cloud Sync',
+                    title: 'Google Sheets Sync & Script',
+                    subtitle:
+                      'Push the register to a Google Sheet, pull updates back, and keep the Apps Script in step with your columns.',
+                  }
+                : {
+                    eyebrow: 'Export Studio',
+                    title: 'Standalone HTML Form & Table',
+                    subtitle:
+                      'Generate a self-contained form or table snippet with every active header and record already embedded.',
+                  };
+
         return (
-          <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
-            <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
-              <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
+          <div className="min-h-screen text-slate-900 flex flex-col">
+            <header className="app-header no-print sticky top-0 z-30">
+              <div className="mx-auto flex h-[4.25rem] max-w-[1480px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
                 <button
                   type="button"
                   onClick={() => {
                     setIsClaimFormOpen(true);
                     setActiveView('entry');
                   }}
-                  className="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+                  className="group flex items-center gap-3 text-left whitespace-nowrap shrink-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-400"
+                  aria-label="ESIC Claim Register home"
                 >
-                  ESIC Claim Register
+                  <span className="brand-mark">
+                    <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
+                      <path
+                        d="M12 3.25 5.25 6.1v5.15c0 4.25 2.85 7.35 6.75 8.75 3.9-1.4 6.75-4.5 6.75-8.75V6.1L12 3.25Z"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinejoin="round"
+                      />
+                      <path d="M12 8.1v6.4M8.8 11.3h6.4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                    </svg>
+                  </span>
+                  <span className="leading-tight">
+                    <span className="block font-display text-[15px] font-bold tracking-tight text-white">ESIC Claim Register</span>
+                    <span className="brand-sub">Claims workspace</span>
+                  </span>
                 </button>
 
-                <nav
-                  aria-label="Primary workspace navigation"
-                  className="hidden md:flex items-center gap-7 text-sm font-medium"
-                >
+                <nav className="nav-shell" aria-label="Primary workspace navigation">
                   <button
                     type="button"
                     onClick={() => setActiveView('entry')}
-                    className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${
-                      activeView === 'entry'
-                        ? 'border-teal-700 text-slate-900 font-semibold'
-                        : 'border-transparent text-slate-600 hover:text-slate-900'
-                    }`}
+                    aria-current={activeView === 'entry' ? 'page' : undefined}
+                    className={`nav-item ${activeView === 'entry' ? 'is-active' : ''}`}
                   >
                     Entry Form
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveView('register')}
-                    className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${
-                      activeView === 'register'
-                        ? 'border-teal-700 text-slate-900 font-semibold'
-                        : 'border-transparent text-slate-600 hover:text-slate-900'
-                    }`}
+                    aria-current={activeView === 'register' ? 'page' : undefined}
+                    className={`nav-item ${activeView === 'register' ? 'is-active' : ''}`}
                   >
                     Claim Register
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveView('googleSync')}
-                    className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${
-                      activeView === 'googleSync'
-                        ? 'border-teal-700 text-slate-900 font-semibold'
-                        : 'border-transparent text-slate-600 hover:text-slate-900'
-                    }`}
+                    aria-current={activeView === 'googleSync' ? 'page' : undefined}
+                    className={`nav-item ${activeView === 'googleSync' ? 'is-active' : ''}`}
                   >
                     Google Sync
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveView('html')}
-                    className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${
-                      activeView === 'html'
-                        ? 'border-teal-700 text-slate-900 font-semibold'
-                        : 'border-transparent text-slate-600 hover:text-slate-900'
-                    }`}
+                    aria-current={activeView === 'html' ? 'page' : undefined}
+                    className={`nav-item ${activeView === 'html' ? 'is-active' : ''}`}
                   >
                     HTML Export
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsInvoiceCalculatorOpen(true)}
-                    className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${
-                      isInvoiceCalculatorOpen
-                        ? 'border-teal-700 text-slate-900 font-semibold'
-                        : 'border-transparent text-slate-600 hover:text-slate-900'
-                    }`}
+                    className={`nav-item ${isInvoiceCalculatorOpen ? 'is-active' : ''}`}
                   >
-                    Invoice Calculator
+                    Calculator
                   </button>
                 </nav>
 
-                <div className="flex items-center shrink-0">
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <span className="hidden xl:inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10.5px] font-medium text-slate-300">
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${authUser ? 'bg-emerald-400 shadow-[0_0_0_3px_rgba(52,211,153,0.18)]' : 'bg-slate-400'}`}
+                      aria-hidden="true"
+                    />
+                    {authUser ? 'Cloud connected' : 'Local storage'}
+                  </span>
                   <button
                     type="button"
                     onClick={handleStartNewEntry}
-                    className="inline-flex h-9 items-center rounded-lg bg-teal-700 px-4 text-xs font-semibold text-white transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 whitespace-nowrap shrink-0"
+                    className="btn-primary inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-xs font-semibold whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300"
                   >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                     New Entry
                   </button>
                 </div>
               </div>
             </header>
 
-            <div className="no-print overflow-x-auto border-b border-slate-200 bg-white px-4 py-2 md:hidden">
-              <div className="flex items-center gap-5 text-sm font-medium">
+            <div className="no-print overflow-x-auto border-b border-white/5 bg-[#0a1424] px-4 py-2 min-[900px]:hidden">
+              <div className="flex items-center gap-1.5 text-xs font-medium">
                 {mobileNavItems.map((item) => (
                   <button
                     key={item.id}
@@ -7625,10 +8425,10 @@ ${rowsHtml}
                       if (item.id === 'entry') setIsClaimFormOpen(true);
                       setActiveView(item.id);
                     }}
-                    className={`py-1 whitespace-nowrap shrink-0 border-b-2 ${
+                    className={`rounded-full px-3 py-1.5 whitespace-nowrap shrink-0 transition-colors ${
                       activeView === item.id
-                        ? 'border-teal-700 text-slate-900 font-semibold'
-                        : 'border-transparent text-slate-600'
+                        ? 'bg-white text-slate-900 font-semibold shadow-xs'
+                        : 'text-slate-300 hover:bg-white/10 hover:text-white'
                     }`}
                   >
                     {item.label}
@@ -7637,76 +8437,124 @@ ${rowsHtml}
                 <button
                   type="button"
                   onClick={() => setIsInvoiceCalculatorOpen(true)}
-                  className={`py-1 whitespace-nowrap shrink-0 border-b-2 ${
+                  className={`rounded-full px-3 py-1.5 whitespace-nowrap shrink-0 transition-colors ${
                     isInvoiceCalculatorOpen
-                      ? 'border-teal-700 text-slate-900 font-semibold'
-                      : 'border-transparent text-slate-600'
+                      ? 'bg-white text-slate-900 font-semibold shadow-xs'
+                      : 'text-slate-300 hover:bg-white/10 hover:text-white'
                   }`}
                 >
-                  Invoice Calculator
+                  Calculator
                 </button>
               </div>
             </div>
 
-            <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
-              <div ref={formAnchorRef} className="mb-5 flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 [text-wrap:balance]">
-                    {activeView === 'entry'
-                      ? 'ESIC Patient & Claim Data Entry'
-                      : activeView === 'register'
-                        ? 'ESIC Claims Master Register'
-                        : activeView === 'googleSync'
-                          ? 'Google Sheets Sync & Auto-Updated Script'
-                          : 'Standalone HTML Form & Table Source'}
-                  </h1>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                    <span>{allColumns.length} active ESIC headers</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-mono tabular-nums">
-                      {records.length} {records.length === 1 ? 'record' : 'records'} stored locally
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span>Excel, CSV, HTML &amp; Google Sync ready</span>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2.5">
-                  {extensionDueRecords.length > 0 ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setExtensionPromptRecordId(null);
-                        setIsExtensionModalOpen(true);
-                      }}
-                      className="no-print inline-flex h-9 items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3.5 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-100 whitespace-nowrap"
-                    >
-                      <AlertTriangle className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
-                      Extension Required ({extensionDueRecords.length})
-                    </button>
-                  ) : null}
-
-                  {notice ? (
-                    <div
-                      role="status"
-                      aria-live="polite"
-                      className={`rounded-lg border px-3.5 py-2 text-xs font-medium ${
-                        notice.tone === 'error'
-                          ? 'border-red-200 bg-red-50 text-red-800'
-                          : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                      }`}
-                    >
-                      {notice.text}
+            <main className="mx-auto w-full max-w-[1480px] flex-1 px-4 pb-10 pt-6 sm:px-6 lg:px-8">
+              <div ref={formAnchorRef} className="animate-rise">
+                <section className="hero-panel mb-6" aria-label="Workspace overview">
+                  <div className="relative z-10 flex flex-col gap-6 p-5 sm:p-7 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+                    <div className="max-w-2xl">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="hero-eyebrow">
+                          <span className="hero-dot" aria-hidden="true" />
+                          {viewMeta.eyebrow}
+                        </span>
+                        <span className="hero-meta hidden sm:inline-flex">ESIC · Hospital Billing</span>
+                      </div>
+                      <h1 className="mt-3 font-display text-[1.6rem] font-bold leading-tight tracking-tight text-white sm:text-[2rem] [text-wrap:balance]">
+                        {viewMeta.title}
+                      </h1>
+                      <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-slate-300/90">{viewMeta.subtitle}</p>
+                      <div className="mt-4 flex flex-wrap items-center gap-2">
+                        <span className="hero-meta">
+                          <span className="h-1.5 w-1.5 rounded-full bg-teal-300" aria-hidden="true" />
+                          {allColumns.length} active headers
+                        </span>
+                        <span className="hero-meta">
+                          <span className="h-1.5 w-1.5 rounded-full bg-cyan-300" aria-hidden="true" />
+                          <span className="font-mono tabular-nums">
+                            {records.length} {records.length === 1 ? 'record' : 'records'}
+                          </span>
+                        </span>
+                        <span className="hero-meta hidden md:inline-flex">Excel · CSV · HTML · Google Sync</span>
+                      </div>
                     </div>
-                  ) : null}
-                </div>
+
+                    <div className="flex w-full flex-col items-stretch gap-2.5 sm:w-auto lg:items-end">
+                      <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+                        {extensionDueRecords.length > 0 ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setExtensionPromptRecordId(null);
+                              setIsExtensionModalOpen(true);
+                            }}
+                            className="no-print inline-flex h-9 items-center gap-1.5 rounded-lg border border-amber-300/50 bg-amber-400/15 px-3.5 text-xs font-semibold text-amber-100 transition-colors hover:bg-amber-400/25 whitespace-nowrap backdrop-blur-xs"
+                          >
+                            <AlertTriangle className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+                            Extension Required ({extensionDueRecords.length})
+                          </button>
+                        ) : null}
+
+                        {activeView === 'register' ? (
+                          <button
+                            type="button"
+                            onClick={handleStartNewEntry}
+                            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white px-4 text-xs font-semibold text-slate-900 shadow-lg shadow-slate-950/20 transition-colors hover:bg-slate-100 whitespace-nowrap"
+                          >
+                            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                            New Claim Entry
+                          </button>
+                        ) : activeView === 'entry' ? (
+                          <button
+                            type="button"
+                            onClick={() => setActiveView('register')}
+                            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white px-4 text-xs font-semibold text-slate-900 shadow-lg shadow-slate-950/20 transition-colors hover:bg-slate-100 whitespace-nowrap"
+                          >
+                            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                            Open Register
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsClaimFormOpen(true);
+                              setActiveView('entry');
+                            }}
+                            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white px-4 text-xs font-semibold text-slate-900 shadow-lg shadow-slate-950/20 transition-colors hover:bg-slate-100 whitespace-nowrap"
+                          >
+                            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                            Open Entry Form
+                          </button>
+                        )}
+                      </div>
+
+                      {notice ? (
+                        <div
+                          role="status"
+                          aria-live="polite"
+                          className={`inline-flex max-w-full items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium backdrop-blur-xs ${
+                            notice.tone === 'error'
+                              ? 'border-rose-300/40 bg-rose-400/15 text-rose-100'
+                              : 'border-emerald-300/40 bg-emerald-400/15 text-emerald-100'
+                          }`}
+                        >
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${notice.tone === 'error' ? 'bg-rose-300' : 'bg-emerald-300'}`}
+                            aria-hidden="true"
+                          />
+                          {notice.text}
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
+                </section>
               </div>
 
               {queryAttentionRecords.length > 0 &&
               (activeView === 'entry' || activeView === 'register') ? (
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-900 shadow-xs">
+                <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300/70 bg-gradient-to-r from-amber-50 via-amber-50/80 to-white px-4 py-3 text-amber-900 shadow-xs">
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-800">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800 ring-1 ring-amber-200">
                       <AlertTriangle className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div>
@@ -7750,69 +8598,107 @@ ${rowsHtml}
                   { status: 'Extension Approved', label: 'Ext. Approved', count: topKpi.extensionApprovedCount, bar: 'bg-emerald-500', active: 'border-emerald-300 bg-emerald-50/70', value: 'text-emerald-700' },
                 ];
                 const activeTile = statusTiles.find((t) => t.status === claimStatusFilter);
+                const settledPct = topKpi.finalBill > 0 ? Math.round((topKpi.settledAmount / topKpi.finalBill) * 100) : 0;
+                const deductionPct = topKpi.finalBill > 0 ? Math.round((topKpi.deductionAmount / topKpi.finalBill) * 100) : 0;
+                const displayedPct = topKpi.totalCount > 0 ? Math.round((topKpi.displayedCount / topKpi.totalCount) * 100) : 0;
                 return (
-                  <section aria-label="Claims Dashboard" className="mb-6 space-y-4">
+                  <section aria-label="Claims Dashboard" className="mb-6 space-y-4 animate-rise animate-rise-delay-1">
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                       <button
                         type="button"
                         onClick={() => handleDashboardStatusFilter('all')}
                         aria-pressed={claimStatusFilter === 'all'}
                         title="Show all claims in the register"
-                        className={`group rounded-xl border px-5 py-4 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
-                          claimStatusFilter === 'all' ? 'border-teal-300 bg-teal-50/60' : 'border-slate-200 bg-white hover:border-slate-300'
+                        className={`kpi-card group text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
+                          claimStatusFilter === 'all' ? 'border-teal-300/80 bg-teal-50/50' : ''
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Displayed Claims</span>
-                          <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${claimStatusFilter === 'all' ? 'bg-teal-100 text-teal-800' : 'bg-slate-100 text-slate-600'}`}>
-                            {claimStatusFilter === 'all' ? 'All' : 'Filtered'}
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <div className="kpi-label">Displayed Claims</div>
+                            <div className="mt-2 flex items-baseline gap-2">
+                              <span className="font-mono text-2xl font-semibold tabular-nums text-slate-900">{topKpi.displayedCount}</span>
+                              <span className="text-[11px] text-slate-400">
+                                {topKpi.displayedCount !== topKpi.totalCount ? `of ${topKpi.totalCount} total` : 'total records'}
+                              </span>
+                            </div>
+                            <div className="mt-1 text-[11px] text-slate-400">
+                              {claimStatusFilter === 'all' ? 'All records visible' : 'Active status filter applied'}
+                            </div>
+                          </div>
+                          <span className="kpi-icon bg-teal-50 text-teal-700">
+                            <ClipboardList className="h-4 w-4" aria-hidden="true" />
                           </span>
                         </div>
-                        <div className="mt-2 flex items-baseline gap-2">
-                          <span className="font-mono text-2xl font-bold text-slate-900 tabular-nums">{topKpi.displayedCount}</span>
-                          {topKpi.displayedCount !== topKpi.totalCount ? (
-                            <span className="text-xs text-slate-400">of {topKpi.totalCount} total</span>
-                          ) : (
-                            <span className="text-xs text-slate-400">total records</span>
-                          )}
+                        <div className="mt-3.5 h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+                          <div className="h-full rounded-full bg-gradient-to-r from-teal-600 to-cyan-400 transition-all" style={{ width: `${displayedPct}%` }} />
                         </div>
                       </button>
 
-                      <div className="rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-xs">
-                        <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Total Final Bill</div>
-                        <div className="mt-2 font-mono text-xl font-bold text-slate-900 tabular-nums whitespace-nowrap">
-                          ₹{formatCurrencyValue(topKpi.finalBill)}
+                      <div className="kpi-card">
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <div className="kpi-label">Total Final Bill</div>
+                            <div className="kpi-value">₹{formatCurrencyValue(topKpi.finalBill)}</div>
+                            <div className="mt-1 text-[11px] text-slate-400">Across {topKpi.displayedCount} displayed claims</div>
+                          </div>
+                          <span className="kpi-icon bg-indigo-50 text-indigo-600">
+                            <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
+                          </span>
                         </div>
-                        <div className="mt-1 text-[11px] text-slate-400">Across {topKpi.displayedCount} displayed claims</div>
-                      </div>
-
-                      <div className="rounded-xl border border-emerald-100 bg-emerald-50/30 px-5 py-4 shadow-xs">
-                        <div className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Total Settled</div>
-                        <div className="mt-2 font-mono text-xl font-bold text-emerald-700 tabular-nums whitespace-nowrap">
-                          ₹{formatCurrencyValue(topKpi.settledAmount)}
-                        </div>
-                        <div className="mt-1 text-[11px] text-emerald-600/80">
-                          {topKpi.finalBill > 0 ? `${Math.round((topKpi.settledAmount / topKpi.finalBill) * 100)}% of final bill` : 'No billed amount'}
+                        <div className="mt-3.5 h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+                          <div className="h-full w-full rounded-full bg-gradient-to-r from-indigo-500 via-sky-500 to-cyan-400" />
                         </div>
                       </div>
 
-                      <div className="rounded-xl border border-rose-100 bg-rose-50/30 px-5 py-4 shadow-xs">
-                        <div className="text-xs font-semibold uppercase tracking-wide text-rose-700">Total Deduction</div>
-                        <div className="mt-2 font-mono text-xl font-bold text-rose-700 tabular-nums whitespace-nowrap">
-                          ₹{formatCurrencyValue(topKpi.deductionAmount)}
+                      <div className="kpi-card">
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <div className="kpi-label">Total Settled</div>
+                            <div className="kpi-value !text-emerald-700">₹{formatCurrencyValue(topKpi.settledAmount)}</div>
+                            <div className="mt-1 text-[11px] text-emerald-600/80">
+                              {topKpi.finalBill > 0 ? `${settledPct}% of final bill` : 'No billed amount'}
+                            </div>
+                          </div>
+                          <span className="kpi-icon bg-emerald-50 text-emerald-600">
+                            <Check className="h-4 w-4" aria-hidden="true" />
+                          </span>
                         </div>
-                        <div className="mt-1 text-[11px] text-rose-600/80">
-                          {topKpi.finalBill > 0 ? `${Math.round((topKpi.deductionAmount / topKpi.finalBill) * 100)}% of final bill` : 'No deductions'}
+                        <div className="mt-3.5 h-1.5 overflow-hidden rounded-full bg-emerald-100/70" aria-hidden="true">
+                          <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all" style={{ width: `${settledPct}%` }} />
+                        </div>
+                      </div>
+
+                      <div className="kpi-card">
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <div className="kpi-label">Total Deduction</div>
+                            <div className="kpi-value !text-rose-700">₹{formatCurrencyValue(topKpi.deductionAmount)}</div>
+                            <div className="mt-1 text-[11px] text-rose-600/80">
+                              {topKpi.finalBill > 0 ? `${deductionPct}% of final bill` : 'No deductions'}
+                            </div>
+                          </div>
+                          <span className="kpi-icon bg-rose-50 text-rose-600">
+                            <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+                          </span>
+                        </div>
+                        <div className="mt-3.5 h-1.5 overflow-hidden rounded-full bg-rose-100/70" aria-hidden="true">
+                          <div className="h-full rounded-full bg-gradient-to-r from-rose-500 to-orange-400 transition-all" style={{ width: `${deductionPct}%` }} />
                         </div>
                       </div>
                     </div>
 
-                    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-                      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Status Overview</div>
-                          <div className="mt-0.5 text-[11px] text-slate-400">
-                            {activeTile ? `Filtering by ${activeTile.label}` : 'Click a status to filter the register'}
+                    <div className="surface-card p-4 sm:p-5">
+                      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white shadow-sm">
+                            <Package className="h-4 w-4" aria-hidden="true" />
+                          </span>
+                          <div>
+                            <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">Status Overview</div>
+                            <div className="mt-0.5 text-[11px] text-slate-400">
+                              {activeTile ? `Filtering by ${activeTile.label}` : 'Click a status to filter the register'}
+                            </div>
                           </div>
                         </div>
                         {claimStatusFilter !== 'all' ? (
@@ -7826,7 +8712,7 @@ ${rowsHtml}
                         ) : null}
                       </div>
 
-                      <div className="mb-4 flex h-2.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+                      <div className="mb-4 flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
                         {statusTiles.map((tile) => {
                           const pct = total > 0 ? (tile.count / total) * 100 : 0;
                           return pct > 0 ? (
@@ -7852,8 +8738,8 @@ ${rowsHtml}
                               onClick={() => handleDashboardStatusFilter(tile.status)}
                               aria-pressed={isActive}
                               title={`Filter register to ${tile.label}`}
-                              className={`rounded-lg border px-3 py-2.5 text-left transition-all hover:-translate-y-0.5 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
-                                isActive ? tile.active : 'border-slate-200 bg-slate-50/40 hover:border-slate-300 hover:bg-white'
+                              className={`rounded-xl border px-3 py-2.5 text-left transition-all hover:-translate-y-0.5 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
+                                isActive ? tile.active : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60'
                               }`}
                             >
                               <div className="flex items-center gap-1.5">
@@ -7992,21 +8878,28 @@ ${rowsHtml}
               )}
             </main>
 
-            <footer className="no-print mt-12 border-t border-slate-200 bg-white">
-              <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 py-4 text-xs text-slate-500 sm:px-6 lg:px-8">
-                <span>ESIC Claim Register — {allColumns.length}-Column Hospital Billing Entry Sheet</span>
+            <footer className="no-print mt-12 border-t border-slate-200/80 bg-white/70 backdrop-blur-xs">
+              <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-4 px-4 py-5 text-xs text-slate-500 sm:px-6 lg:px-8">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-900 text-white">
+                    <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                  <span>
+                    ESIC Claim Register — {allColumns.length}-column hospital billing entry sheet. Data stays on this device unless cloud sync is enabled.
+                  </span>
+                </div>
                 <div className="flex items-center gap-5">
                   <button
                     type="button"
                     onClick={() => setActiveView('googleSync')}
-                    className="font-medium text-teal-700 hover:text-teal-800 hover:underline whitespace-nowrap"
+                    className="font-semibold text-teal-700 hover:text-teal-800 hover:underline whitespace-nowrap"
                   >
                     Google Sync Script
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveView('html')}
-                    className="font-medium text-teal-700 hover:text-teal-800 hover:underline whitespace-nowrap"
+                    className="font-semibold text-teal-700 hover:text-teal-800 hover:underline whitespace-nowrap"
                   >
                     Download standalone HTML
                   </button>
