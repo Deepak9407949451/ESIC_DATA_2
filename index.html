@@ -1225,7 +1225,7 @@
         { key: 'uhidNoEsic', header: 'UHID No.( ESIC)', group: 'identity', inputType: 'text', mono: true, minWidth: '150px', placeholder: 'UHID-884210' },
         { key: 'referenceNumber', header: 'Reference Number', group: 'identity', inputType: 'text', mono: true, minWidth: '158px', placeholder: 'REF/ESIC/2026/719' },
         { key: 'areaName', header: 'Area Name', group: 'identity', inputType: 'text', minWidth: '144px', placeholder: 'Locality / Zone / Area' },
-        { key: 'dispensaryAdd', header: 'Dispensary Add', group: 'identity', inputType: 'text', minWidth: '220px', placeholder: 'Dispensary address' },
+        { key: 'dispensaryAdd', header: 'Dispensary Add', group: 'identity', inputType: 'textarea', minWidth: '260px', placeholder: 'Dispensary address' },
         { key: 'relation', header: 'Relation', group: 'patient', inputType: 'select', options: RELATION_OPTIONS, minWidth: '126px' },
         { key: 'dob', header: 'DOB', group: 'patient', inputType: 'date', mono: true, minWidth: '118px' },
         { key: 'doa', header: 'DOA', group: 'admission', inputType: 'date', mono: true, minWidth: '118px' },
@@ -2818,7 +2818,10 @@ function jsonResponse(obj) {
         const chiefComplaint = field(data.chiefComplaint, '_______________________________________________________________________');
         const cghsCode = field(data.cghsCode, '___________________');
         const managementOf = field(data.managementOf, '__________________________');
-        const dispensaryAdd = field(data.dispensaryAdd, '__________________________________');
+        const dispensaryAddRaw = (data.dispensaryAdd ?? '').toString().trim();
+        const dispensaryAddHtml = dispensaryAddRaw
+          ? escapeHtmlText(dispensaryAddRaw).replace(/\r?\n/g, '<br>')
+          : '__________________________________';
 
         return `<!DOCTYPE html>
 <html lang="en">
@@ -2908,9 +2911,11 @@ function jsonResponse(obj) {
     <p class="empty fs11 tnr"></p>
     <p class="empty fs11 tnr"></p>
     <p class="fs11 tnr"><span class="bold">To </span></p>
-    <p class="fs10 arial"><span contenteditable="true" data-field="to-line1">${dispensaryAdd}</span></p>
-    <p class="fs10 arial"><span contenteditable="true" data-field="to-line2">__________________________________</span></p>
-    <p class="fs10 arial"><span contenteditable="true" data-field="to-line3">__________________________________</span></p>
+    <div class="fs10 arial" style="max-width: 420px; line-height: 1.4;">
+      <div contenteditable="true" data-field="to-line1" style="min-height:1.2em; white-space:pre-wrap; word-break:break-word; overflow-wrap:anywhere;">${dispensaryAddHtml}</div>
+      <div contenteditable="true" data-field="to-line2" style="min-height:1.2em; white-space:pre-wrap; word-break:break-word; overflow-wrap:anywhere;">__________________________________</div>
+      <div contenteditable="true" data-field="to-line3" style="min-height:1.2em; white-space:pre-wrap; word-break:break-word; overflow-wrap:anywhere;">__________________________________</div>
+    </div>
     <p class="empty fs11 tnr"></p>
     <div class="spacing-block" id="subjectBlock">
       <p class="fs11 tnr"><span class="bold">Subject:</span><span> </span><span class="bold">Subject</span><span>- Regarding emergency referral letter of </span><span class="bold">Patient</span><span class="bold" contenteditable="true" data-field="patient-name-subject">${patientName}</span></p>
