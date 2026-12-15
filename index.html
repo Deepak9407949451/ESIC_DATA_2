@@ -1147,8 +1147,8 @@
         {
           group: 'identity',
           title: '01. Claim & ESIC Identification',
-          subtitle: 'Serial number, claim ID, ESIC insured person number, admission identifiers, and area name.',
-          baseOrder: ['srNo', 'claimId', 'ipNoEsic', 'admissionNumber', 'uhidHospital', 'uhidNoEsic', 'referenceNumber', 'areaName'],
+          subtitle: 'Serial number, claim ID, ESIC insured person number, admission identifiers, area name, and dispensary address.',
+          baseOrder: ['srNo', 'claimId', 'ipNoEsic', 'admissionNumber', 'uhidHospital', 'uhidNoEsic', 'referenceNumber', 'areaName', 'dispensaryAdd'],
         },
         {
           group: 'patient',
@@ -1225,6 +1225,7 @@
         { key: 'uhidNoEsic', header: 'UHID No.( ESIC)', group: 'identity', inputType: 'text', mono: true, minWidth: '150px', placeholder: 'UHID-884210' },
         { key: 'referenceNumber', header: 'Reference Number', group: 'identity', inputType: 'text', mono: true, minWidth: '158px', placeholder: 'REF/ESIC/2026/719' },
         { key: 'areaName', header: 'Area Name', group: 'identity', inputType: 'text', minWidth: '144px', placeholder: 'Locality / Zone / Area' },
+        { key: 'dispensaryAdd', header: 'Dispensary Add', group: 'identity', inputType: 'text', minWidth: '220px', placeholder: 'Dispensary address' },
         { key: 'relation', header: 'Relation', group: 'patient', inputType: 'select', options: RELATION_OPTIONS, minWidth: '126px' },
         { key: 'dob', header: 'DOB', group: 'patient', inputType: 'date', mono: true, minWidth: '118px' },
         { key: 'doa', header: 'DOA', group: 'admission', inputType: 'date', mono: true, minWidth: '118px' },
@@ -1298,6 +1299,7 @@
           uhidNoEsic: '',
           referenceNumber: '',
           areaName: '',
+          dispensaryAdd: '',
           relation: 'Self',
           dob: '',
           doa: '',
@@ -1598,6 +1600,7 @@
             uhidNoEsic: 'UHID-774102',
             referenceNumber: 'ESIC/REF/2026/0892',
             areaName: 'Pithampur Sector 3',
+          dispensaryAdd: 'ESIC Dispensary, Pithampur Sector 3, Dhar (M.P.)',
             relation: 'Self',
             dob: '1984-06-14',
             doa: '2026-10-12',
@@ -1636,6 +1639,7 @@
             uhidNoEsic: 'UHID-778945',
             referenceNumber: 'ESIC/REF/2026/0941',
             areaName: 'Govindpura Industrial Zone',
+          dispensaryAdd: 'ESIC Dispensary, Govindpura Industrial Area, Bhopal (M.P.)',
             relation: 'Spouse',
             dob: '1979-11-28',
             doa: fourDaysAgo,
@@ -1802,6 +1806,9 @@
         uhid: 'uhidHospital',
         uhidnoesic: 'uhidNoEsic',
         esicuhid: 'uhidNoEsic',
+        dispensaryadd: 'dispensaryAdd',
+        dispensaryaddress: 'dispensaryAdd',
+        dispensary: 'dispensaryAdd',
       };
       function googleCanonicalKey(header) {
         return GOOGLE_HEADER_ALIASES[normalizeHeader(header)] || '';
@@ -2769,6 +2776,284 @@ function jsonResponse(obj) {
           implants,
           implantsTotal,
         };
+      }
+
+      function collectEmergencyReferralLetterAutoData(record, chiefComplaint = '', cghsCode = '') {
+        const doaFormatted = (record.doa ?? '').trim() ? formatDisplayDate(record.doa.trim()) : '';
+        const doaTime = (record.doaTime ?? '').trim();
+        const doaAndTime = [doaFormatted, doaTime].filter(Boolean).join(' ');
+        const age = (record.age ?? '').toString().trim();
+        const gender = (record.gender ?? '').toString().trim();
+        const ageGender = [age, gender].filter(Boolean).join(' / ');
+        return {
+          patientName: (record.patientName ?? '').trim(),
+          insuranceNo: (record.ipNoEsic ?? '').trim(),
+          ipNo: (record.ipNoEsic ?? '').trim(),
+          ageGender,
+          relation: (record.relation ?? '').trim(),
+          department: (record.department ?? '').trim(),
+          dispensaryAdd: (record.dispensaryAdd ?? '').trim(),
+          doaAndTime,
+          diagnosis: (record.diagnosis ?? '').trim(),
+          chiefComplaint: (chiefComplaint ?? '').toString().trim(),
+          cghsCode: (cghsCode ?? '').toString().trim(),
+          managementOf: (record.department ?? '').trim(),
+        };
+      }
+
+      function buildEmergencyReferralLetterHtml(data) {
+        const safe = (v) => escapeHtmlText((v ?? '').toString());
+        const field = (value, fallback) => {
+          const v = (value ?? '').toString().trim();
+          return v ? safe(v) : fallback;
+        };
+        const patientName = field(data.patientName, '_____________');
+        const patientNameInline = field(data.patientName, '_____________________');
+        const insuranceNo = field(data.insuranceNo, '');
+        const ageGender = field(data.ageGender, '_______________________');
+        const relation = field(data.relation, '___________');
+        const ipNo = field(data.ipNo, '_____________________');
+        const doa = field(data.doaAndTime, '_________________');
+        const diagnosis = field(data.diagnosis, '__________________________________________________');
+        const chiefComplaint = field(data.chiefComplaint, '_______________________________________________________________________');
+        const cghsCode = field(data.cghsCode, '___________________');
+        const managementOf = field(data.managementOf, '__________________________');
+        const dispensaryAdd = field(data.dispensaryAdd, '__________________________________');
+
+        return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emergency Referral Letter</title>
+  <style>
+    @page { size: A4 portrait; margin: 25.4mm 25.4mm 25.4mm 17.52mm; }
+    html, body { margin: 0; padding: 0; background: #dcdcdc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { font-family: "Times New Roman", Times, serif; font-size: 11pt; color: #000; line-height: 1.15; }
+    :root { --details-line-height: 1.5; --details-para-gap: 4px; }
+    .toolbar { max-width: 210mm; margin: 14px auto 10px auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-family: Arial, sans-serif; font-size: 12px; color: #333; padding: 0 6px; }
+    .toolbar .hint { color: #444; }
+    .toolbar button { background: #1f5fbf; color: #fff; border: none; padding: 9px 16px; border-radius: 4px; font-size: 13px; cursor: pointer; white-space: nowrap; }
+    .toolbar button:hover { background: #174a96; }
+    .toolbar-controls { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .toolbar-controls label { font-size:12px; color:#333; }
+    .toolbar-controls select { margin-left:4px; padding:4px 6px; border:1px solid #bbb; border-radius:4px; font-size:12px; }
+    .page { width: 210mm; min-height: 297mm; margin: 0 auto 20px auto; background: #fff; padding: 25.4mm 25.4mm 25.4mm 17.52mm; box-shadow: 0 1px 8px rgba(0,0,0,0.25); overflow: hidden; }
+    .page[contenteditable="true"] { outline: none; cursor: text; }
+    .page[contenteditable="true"] * { cursor: text; }
+    p { margin: 0; padding: 0; min-height: 1.15em; }
+    p.empty { min-height: 1.15em; }
+    .right { text-align: right; }
+    .center { text-align: center; }
+    .justify { text-align: justify; }
+    .fs11 { font-size: 11pt; }
+    .fs10 { font-size: 10pt; }
+    .fs13 { font-size: 13pt; }
+    .bold { font-weight: bold; }
+    .arial { font-family: Arial, Helvetica, sans-serif; }
+    .tnr { font-family: "Times New Roman", Times, serif; }
+    [contenteditable="true"] { outline: none; min-width: 10px; display: inline-block; cursor: text; }
+    [contenteditable="true"]:hover { background: #fff8c6; }
+    [contenteditable="true"]:focus { background: #fff59d; }
+    table.insurance { border-collapse: collapse; margin-top: 2px; margin-bottom: 2px; font-family: "Times New Roman", Times, serif; font-size: 11pt; }
+    table.insurance td { border: 1px solid #000; padding: 2px 6px; vertical-align: top; height: 22px; }
+    table.insurance td.label-cell { width: 110px; }
+    table.insurance td.value-cell { width: 180px; min-width: 180px; }
+    .patient-details-block p, .patient-details-block .detail-line, .spacing-block p { line-height: var(--details-line-height); margin-top: 0; margin-bottom: var(--details-para-gap); }
+    .patient-details-block .section-title-line { line-height: var(--details-line-height); margin-bottom: var(--details-para-gap); }
+    .spacing-block table.insurance { margin-top: 2px; margin-bottom: var(--details-para-gap); }
+    .fmt-toolbar { position:absolute; z-index:9999; display:none; background:#fff; border:1px solid #cbd5e1; border-radius:6px; box-shadow:0 4px 12px rgba(0,0,0,0.15); padding:4px 6px; gap:4px; align-items:center; font-family:Arial,sans-serif; }
+    .fmt-toolbar.show { display:inline-flex; }
+    .fmt-toolbar button,.fmt-toolbar select { height:28px; border:1px solid #d1d5db; background:#fff; border-radius:4px; font-size:12px; cursor:pointer; padding:0 8px; color:#111; }
+    .fmt-toolbar button:hover,.fmt-toolbar select:hover { background:#f1f5f9; }
+    .fmt-toolbar .fmt-sep { width:1px; height:20px; background:#d1d5db; margin:0 2px; }
+    @media print {
+      html, body { background: #fff; }
+      .toolbar { display: none !important; }
+      .page { width: auto; min-height: auto; margin: 0; padding: 0; box-shadow: none; overflow: visible; }
+      [contenteditable="true"]:hover, [contenteditable="true"]:focus { background: transparent !important; }
+      .fmt-toolbar { display:none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="hint">A4 format &mdash; auto-filled from selected patient. Click any field to edit, then print.</div>
+    <div class="toolbar-controls">
+      <label>Line spacing (Subject/Details)
+        <select id="lineSpacingSelect">
+          <option value="1">1.0</option>
+          <option value="1.15">1.15</option>
+          <option value="1.5" selected>1.5</option>
+          <option value="1.75">1.75</option>
+          <option value="2">2.0</option>
+        </select>
+      </label>
+      <label>Paragraph gap (Subject/Details)
+        <select id="paraGapSelect">
+          <option value="0px">0</option>
+          <option value="2px">2px</option>
+          <option value="4px" selected>4px</option>
+          <option value="6px">6px</option>
+          <option value="8px">8px</option>
+          <option value="10px">10px</option>
+        </select>
+      </label>
+      <button type="button" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+  </div>
+  <div class="page" id="letter" contenteditable="true" spellcheck="false">
+    <p class="empty right fs11 tnr"><span class="bold tnr"></span></p>
+    <p class="right fs11 tnr"><span class="bold tnr" contenteditable="true" data-field="top-right">  </span></p>
+    <p class="empty fs11 tnr"></p>
+    <p class="empty fs11 tnr"></p>
+    <p class="fs11 tnr"><span class="bold">To </span></p>
+    <p class="fs10 arial"><span contenteditable="true" data-field="to-line1">${dispensaryAdd}</span></p>
+    <p class="fs10 arial"><span contenteditable="true" data-field="to-line2">__________________________________</span></p>
+    <p class="fs10 arial"><span contenteditable="true" data-field="to-line3">__________________________________</span></p>
+    <p class="empty fs11 tnr"></p>
+    <div class="spacing-block" id="subjectBlock">
+      <p class="fs11 tnr"><span class="bold">Subject:</span><span> </span><span class="bold">Subject</span><span>- Regarding emergency referral letter of </span><span class="bold">Patient</span><span class="bold" contenteditable="true" data-field="patient-name-subject">${patientName}</span></p>
+      <table class="insurance" cellspacing="0" cellpadding="0">
+        <tr>
+          <td class="label-cell">Insurance No.</td>
+          <td class="value-cell" contenteditable="true" data-field="insurance-no">${insuranceNo}</td>
+        </tr>
+      </table>
+    </div>
+    <p class="empty fs11 tnr"></p>
+    <p class="fs11 tnr"><span>Dear Sir/Madam,</span></p>
+    <p class="empty fs11 tnr"></p>
+    <p class="fs11 tnr justify"><span>Please find enclosed the details of the patient being referred to your esteemed institution on an </span><span class="bold">emergency basis</span><span> for urgent specialist evaluation and further management, as the required </span><span>in patient below mentioned IP Treatment facilities</span><span> </span><span>for further management</span><span> of </span><span class="bold" contenteditable="true" data-field="management-of">${managementOf}</span><span class="bold">.</span></p>
+    <p class="empty fs11 tnr"></p>
+    <div class="patient-details-block" id="patientDetailsBlock">
+      <p class="fs11 tnr section-title-line"><span class="bold">Patient &amp; Beneficiary Details:</span></p>
+      <p class="fs11 tnr detail-line"><span class="bold">Patient Name:</span><span> </span><span class="bold" contenteditable="true" data-field="patient-name">${patientNameInline}</span></p>
+      <p class="fs11 tnr detail-line"><span class="bold">Age / Gender:</span><span> </span><span contenteditable="true" data-field="age-gender">${ageGender}</span></p>
+      <p class="fs11 tnr detail-line"><span class="bold">Relation to Insured Person:</span><span> </span><span contenteditable="true" data-field="relation">${relation}</span></p>
+      <p class="fs11 tnr detail-line"><span class="bold">IP Number:</span><span> </span><span class="bold fs13" contenteditable="true" data-field="ip-number">${ipNo}</span><span class="bold fs13">&nbsp;</span></p>
+      <p class="fs11 tnr detail-line"><span class="bold"> </span><span class="bold">Date of </span><span class="bold">Admission </span><span class="bold">:</span><span> </span><span>&nbsp;</span><span class="bold" contenteditable="true" data-field="admission-date">${doa}</span><span class="bold">&nbsp;</span></p>
+    </div>
+    <p class="empty fs11 tnr"></p>
+    <div class="spacing-block" id="complaintDiagnosisBlock">
+      <p class="fs11 tnr"><span class="bold">Chief </span><span class="bold">Complaint :</span><span class="bold"> </span></p>
+      <p class="fs11 tnr"><span contenteditable="true" data-field="chief-complaint">${chiefComplaint}</span></p>
+      <p class="fs11 tnr"><span class="bold">Provisional </span><span class="bold">Diagnosis</span><span class="bold"> ;</span><span class="bold">- </span><span contenteditable="true" data-field="provisional-diagnosis">${diagnosis}</span><span class="bold"> </span><br><span class="bold">Needs </span><span class="bold">Department / Surgery/Procedure code in </span><span class="bold">C</span><span class="bold">GHS</span><span class="bold"> </span><span class="bold">;</span><span class="bold">- </span><span contenteditable="true" data-field="cghs-code">${cghsCode}</span></p>
+    </div>
+    <p class="empty fs11 tnr"></p>
+    <p class="fs11 tnr justify"><span>Kindly admit and provide necessary cashless emergency medical treatment under the ESI scheme as per standard </span><span>guidelines and</span><span> submit the relevant clinical records and bills accordingly.</span></p>
+    <p class="empty fs11 tnr"></p>
+    <p class="fs11 tnr"><span>Thanking you.</span></p>
+    <p class="fs11 tnr"><span>Yours faithfully,</span></p>
+    <p class="empty fs11 tnr"></p>
+    <p class="empty fs11 tnr"></p>
+    <p class="empty fs11 tnr"></p>
+    <p class="empty fs11 tnr"></p>
+    <p class="empty fs11 tnr"></p>
+    <p class="empty fs11 tnr"></p>
+    <p class="empty fs11 tnr"></p>
+    <p class="center fs11 tnr"><span class="bold">    </span></p>
+  </div>
+
+  <div id="fmtToolbar" class="fmt-toolbar" role="toolbar" aria-label="Text formatting">
+    <select id="fmtFont" title="Font style">
+      <option value="Times New Roman">Times New Roman</option>
+      <option value="Arial">Arial</option>
+      <option value="Calibri">Calibri</option>
+      <option value="Georgia">Georgia</option>
+      <option value="Verdana">Verdana</option>
+    </select>
+    <span class="fmt-sep"></span>
+    <button type="button" id="fmtBold" title="Bold"><b>B</b></button>
+    <button type="button" id="fmtGrow" title="Increase font size">A+</button>
+    <button type="button" id="fmtShrink" title="Decrease font size">A-</button>
+  </div>
+  <script>
+    (function() {
+      var toolbar = document.getElementById('fmtToolbar');
+      var fontSel = document.getElementById('fmtFont');
+      var boldBtn = document.getElementById('fmtBold');
+      var growBtn = document.getElementById('fmtGrow');
+      var shrinkBtn = document.getElementById('fmtShrink');
+      var savedRange = null;
+      function saveRange() { var sel = window.getSelection(); if (sel && sel.rangeCount > 0) { var r = sel.getRangeAt(0); if (isInsideLetter(r.commonAncestorContainer)) savedRange = r.cloneRange(); } }
+      function restoreRange() { if (!savedRange) return; var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(savedRange); }
+      function isInsideLetter(node) { var page = document.getElementById('letter'); return page && node && (page === node || page.contains(node)); }
+      function showToolbarForSelection() {
+        var sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0 || sel.isCollapsed) { toolbar.classList.remove('show'); return; }
+        var range = sel.getRangeAt(0);
+        if (!isInsideLetter(range.commonAncestorContainer)) { toolbar.classList.remove('show'); return; }
+        var rect = range.getBoundingClientRect();
+        if (!rect || (rect.width === 0 && rect.height === 0)) { var rects = range.getClientRects(); if (!rects || !rects.length) { toolbar.classList.remove('show'); return; } rect = rects[0]; }
+        toolbar.classList.add('show');
+        var top = window.scrollY + rect.top - toolbar.offsetHeight - 10;
+        var left = window.scrollX + rect.left;
+        if (top < window.scrollY + 4) top = window.scrollY + rect.bottom + 10;
+        toolbar.style.top = Math.max(4, top) + 'px';
+        toolbar.style.left = Math.max(4, Math.min(left, window.scrollX + document.documentElement.clientWidth - toolbar.offsetWidth - 8)) + 'px';
+        saveRange();
+      }
+      document.addEventListener('selectionchange', function() {
+        var sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+        var range = sel.getRangeAt(0);
+        if (!isInsideLetter(range.commonAncestorContainer)) return;
+        setTimeout(showToolbarForSelection, 0);
+      });
+      document.addEventListener('mouseup', function(e) { if (toolbar.contains(e.target)) return; setTimeout(showToolbarForSelection, 10); });
+      document.addEventListener('pointerup', function(e) { if (toolbar.contains(e.target)) return; setTimeout(showToolbarForSelection, 10); });
+      document.addEventListener('keyup', function(e) { if (toolbar.contains(e.target)) return; setTimeout(showToolbarForSelection, 10); });
+      function applyCmd(cmd, value) { restoreRange(); document.execCommand('styleWithCSS', false, true); document.execCommand(cmd, false, value); saveRange(); }
+      boldBtn.addEventListener('mousedown', function(e) { e.preventDefault(); e.stopPropagation(); applyCmd('bold', null); });
+      fontSel.addEventListener('mousedown', function(e) { e.stopPropagation(); saveRange(); });
+      fontSel.addEventListener('change', function() { applyCmd('fontName', fontSel.value); });
+      function adjustFontSize(delta) {
+        restoreRange();
+        var sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+        var range = sel.getRangeAt(0);
+        var container = range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement;
+        var current = parseFloat(window.getComputedStyle(container).fontSize) || 14.67;
+        var newSize = Math.max(8, Math.min(72, current + delta));
+        document.execCommand('styleWithCSS', false, true);
+        var span = document.createElement('span');
+        span.style.fontSize = newSize + 'px';
+        span.style.lineHeight = 'inherit';
+        try { if (range.startContainer === range.endContainer && range.startContainer.nodeType === 3) { range.surroundContents(span); } else { var contents = range.extractContents(); span.appendChild(contents); range.insertNode(span); } }
+        catch (err) { try { var contents2 = range.extractContents(); span.appendChild(contents2); range.insertNode(span); } catch(e2) { document.execCommand('fontSize', false, 7); } }
+        var nr = document.createRange(); nr.selectNodeContents(span); sel.removeAllRanges(); sel.addRange(nr); savedRange = nr.cloneRange();
+      }
+      growBtn.addEventListener('mousedown', function(e) { e.preventDefault(); e.stopPropagation(); adjustFontSize(1); });
+      shrinkBtn.addEventListener('mousedown', function(e) { e.preventDefault(); e.stopPropagation(); adjustFontSize(-1); });
+      document.addEventListener('mousedown', function(e) { if (toolbar.contains(e.target)) return; setTimeout(function(){ var sel = window.getSelection(); if (!sel || sel.isCollapsed) toolbar.classList.remove('show'); }, 200); });
+    })();
+    (function() {
+      var lineSel = document.getElementById('lineSpacingSelect');
+      var gapSel = document.getElementById('paraGapSelect');
+      function applySpacing() {
+        document.documentElement.style.setProperty('--details-line-height', lineSel.value);
+        document.documentElement.style.setProperty('--details-para-gap', gapSel.value);
+      }
+      lineSel.addEventListener('change', applySpacing);
+      gapSel.addEventListener('change', applySpacing);
+      applySpacing();
+    })();
+    document.querySelectorAll('[contenteditable="true"]').forEach(function(el) {
+      el.addEventListener('focus', function() {
+        const txt = el.textContent;
+        if (/^[_\\s\\u00A0]+$/.test(txt) && txt.trim().length > 0) {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+      });
+    });
+  <\/script>
+</body>
+</html>`;
       }
 
       function buildPermissionLetterHtml(data) {
@@ -4547,6 +4832,62 @@ ${rowsHtml}
         );
       }
 
+
+
+      function EmergencyReferralLetterModal({ record, chiefComplaint, cghsCode, onClose }) {
+        const iframeRef = useRef(null);
+        useEffect(() => {
+          if (!record) return;
+          const handleKey = (e) => { if (e.key === 'Escape') onClose(); };
+          window.addEventListener('keydown', handleKey);
+          return () => window.removeEventListener('keydown', handleKey);
+        }, [record, onClose]);
+
+        const autoData = useMemo(() => (record ? collectEmergencyReferralLetterAutoData(record, chiefComplaint || '', cghsCode || '') : null), [record, chiefComplaint, cghsCode]);
+        const letterHtml = useMemo(() => (autoData ? buildEmergencyReferralLetterHtml(autoData) : ''), [autoData]);
+        if (!record || !autoData) return null;
+
+        const handlePrintIframe = () => { const win = iframeRef.current?.contentWindow; if (win) { win.focus(); win.print(); } };
+        const handleDownloadFilledHtml = () => {
+          const safeName = (autoData.patientName || autoData.ipNo || 'patient').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
+          triggerFileDownload(letterHtml, `ESIC_Emergency_Referral_Letter_${safeName}.html`, 'text/html;charset=utf-8');
+        };
+
+        return (
+          <div className="fixed inset-0 z-50 flex flex-col bg-slate-950/60 p-2 sm:p-4 backdrop-blur-[1px]" role="dialog" aria-modal="true" aria-labelledby="emergency-referral-modal-title">
+            <div className="mx-auto flex h-full w-full max-w-[1060px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-3.5">
+                <div className="min-w-0">
+                  <h2 id="emergency-referral-modal-title" className="font-display text-base font-bold text-slate-900 truncate">
+                    Emergency Referral Letter — {autoData.patientName || autoData.ipNo || 'Patient'}
+                  </h2>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                    <span className="font-mono">Insurance No / IP: {autoData.insuranceNo || '—'}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono">Age/Gender: {autoData.ageGender || '—'}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono">DOA: {autoData.doaAndTime || '—'}</span>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button type="button" onClick={handlePrintIframe} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 text-xs font-semibold text-white hover:bg-teal-800 whitespace-nowrap">
+                    <Printer className="h-3.5 w-3.5" aria-hidden="true" /> Print Letter (A4)
+                  </button>
+                  <button type="button" onClick={handleDownloadFilledHtml} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap">
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" /> Download HTML
+                  </button>
+                  <button type="button" onClick={onClose} aria-label="Close Emergency Referral Letter" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+              <div className="flex-1 bg-slate-200/80">
+                <iframe ref={iframeRef} key={record.id} title="ESIC Emergency Referral Letter" srcDoc={letterHtml} className="h-full w-full border-0" />
+              </div>
+            </div>
+          </div>
+        );
+      }
 
       // =========================================================================
       // COMPONENTS: PERMANENT NOTEPAD, HTML EXPORT VIEW & GOOGLE SYNC VIEW
@@ -6698,6 +7039,7 @@ ${rowsHtml}
         onOpenExtensionProforma,
         onOpenFormP2,
         onOpenPermissionLetter,
+        onOpenEmergencyReferralLetter,
         onClearAll,
         onExportCsv,
         onExportExcel,
@@ -6874,7 +7216,7 @@ ${rowsHtml}
                       </span>
                     </div>
                     <p className="mt-0.5 text-xs text-slate-500">
-                      Showing {visibleColumns.length} of {columns.length} columns · Select any patient checkbox to open Extension, Form P II, or Permission Letter
+                      Showing {visibleColumns.length} of {columns.length} columns · Select any patient checkbox to open Extension, Form P II, Permission Letter, or Emergency Referral Letter
                     </p>
                   </div>
                 </div>
@@ -6908,6 +7250,14 @@ ${rowsHtml}
                       >
                         <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
                         Permission Letter
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onOpenEmergencyReferralLetter(selectedRecord)}
+                        className="inline-flex h-7 items-center gap-1.5 rounded-md border border-rose-700 bg-white px-3 text-xs font-semibold text-rose-800 transition-colors hover:bg-rose-50 whitespace-nowrap"
+                      >
+                        <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                        Emergency Referral Letter
                       </button>
                       <button
                         type="button"
@@ -7473,6 +7823,9 @@ ${rowsHtml}
         const [formP2RecordId, setFormP2RecordId] = useState(null);
         const [permissionLetterRecordId, setPermissionLetterRecordId] = useState(null);
         const [permissionLetterDraft, setPermissionLetterDraft] = useState(null);
+        const [emergencyReferralRecordId, setEmergencyReferralRecordId] = useState(null);
+        const [emergencyReferralChiefComplaint, setEmergencyReferralChiefComplaint] = useState('');
+        const [emergencyReferralCghsCode, setEmergencyReferralCghsCode] = useState('');
         const [isInvoiceCalculatorOpen, setIsInvoiceCalculatorOpen] = useState(false);
 
         const allColumns = useMemo(
@@ -8279,6 +8632,10 @@ ${rowsHtml}
           ? records.find((r) => r.id === permissionLetterRecordId) || null
           : null;
 
+        const emergencyReferralRecord = emergencyReferralRecordId
+          ? records.find((r) => r.id === emergencyReferralRecordId) || null
+          : null;
+
         const extensionModalRecords = useMemo(() => {
           if (!extensionPromptRecordId) return extensionDueRecords;
           const alreadyInList = extensionDueRecords.some((r) => r.id === extensionPromptRecordId);
@@ -8812,6 +9169,15 @@ ${rowsHtml}
                         ...(editingId === rec.id ? formData : {}),
                       });
                     }}
+                    onOpenEmergencyReferralLetter={(rec) => {
+                      const cc = window.prompt('Kindly mention the Chief Complaint:', '');
+                      if (cc === null) return;
+                      const cghs = window.prompt('Kindly mention the CGHS CODE (Needs Department / Surgery/Procedure code in CGHS):', '');
+                      if (cghs === null) return;
+                      setEmergencyReferralChiefComplaint(cc);
+                      setEmergencyReferralCghsCode(cghs);
+                      setEmergencyReferralRecordId(rec.id);
+                    }}
                     onClearAll={handleClearAll}
                     onExportCsv={handleExportCsv}
                     onExportExcel={handleExportExcel}
@@ -8838,6 +9204,15 @@ ${rowsHtml}
                   onOpenPermissionLetter={(rec) => {
                     setPermissionLetterDraft(null);
                     setPermissionLetterRecordId(rec.id);
+                  }}
+                  onOpenEmergencyReferralLetter={(rec) => {
+                    const cc = window.prompt('Kindly mention the Chief Complaint:', '');
+                    if (cc === null) return;
+                    const cghs = window.prompt('Kindly mention the CGHS CODE (Needs Department / Surgery/Procedure code in CGHS):', '');
+                    if (cghs === null) return;
+                    setEmergencyReferralChiefComplaint(cc);
+                    setEmergencyReferralCghsCode(cghs);
+                    setEmergencyReferralRecordId(rec.id);
                   }}
                   onClearAll={handleClearAll}
                   onExportCsv={handleExportCsv}
@@ -8961,6 +9336,17 @@ ${rowsHtml}
               onClose={() => {
                 setPermissionLetterRecordId(null);
                 setPermissionLetterDraft(null);
+              }}
+            />
+
+            <EmergencyReferralLetterModal
+              record={emergencyReferralRecord}
+              chiefComplaint={emergencyReferralChiefComplaint}
+              cghsCode={emergencyReferralCghsCode}
+              onClose={() => {
+                setEmergencyReferralRecordId(null);
+                setEmergencyReferralChiefComplaint('');
+                setEmergencyReferralCghsCode('');
               }}
             />
 
