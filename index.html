@@ -3496,6 +3496,7 @@ ${rowsHtml}
           dateOfAdmissionAndTime: combineDateTimeLocal(record.doa ?? '', record.doaTime ?? ''),
           dateOfDischargeAndTime: combineDateTimeLocal(record.dod ?? '', record.dodTime ?? ''),
           diagnosis: (record.diagnosis ?? '').trim(),
+          patientPhoto: (record.patientPhoto ?? '').toString().trim(),
         };
       }
 
@@ -3505,6 +3506,13 @@ ${rowsHtml}
         const sexOptionsHtml = sexOptions
           .map((opt) => `<option value="${escapeAttr(opt)}"${opt === data.sex ? ' selected' : ''}>${escapeHtmlText(opt)}</option>`)
           .join('');
+        const photoRaw = (data.patientPhoto ?? '').toString().trim();
+        const safePhoto = (photoRaw.startsWith('data:image/') && !photoRaw.includes('"') && !photoRaw.includes('<') && !photoRaw.includes('>'))
+          ? photoRaw
+          : '';
+        const photoBoxHtml = safePhoto
+          ? `<div class="photo-box" aria-label="Patient photograph area"><img src="${safePhoto}" alt="Patient photo" class="patient-photo"></div>`
+          : `<div class="photo-box" aria-label="Patient photograph area"></div>`;
 
         return `<!DOCTYPE html>
 <html lang="en">
@@ -3533,7 +3541,8 @@ ${rowsHtml}
     .patient-table th { width: 47%; }
     .patient-table tr { height: 7mm; }
     .patient-table .address-row { height: 12mm; }
-    .photo-box { width: 35mm; height: 45mm; border: 1.5px solid #29465b; }
+    .photo-box { width: 35mm; height: 45mm; border: 1.5px solid #29465b; overflow: hidden; display:flex; align-items:center; justify-content:center; background:#fff; }
+    .photo-box img.patient-photo { width: 100%; height: 100%; object-fit: cover; display:block; }
     input, textarea, select { display: block; width: 100%; resize: both; overflow: auto; min-width: 0; border: 0; outline: none; background: transparent; color: inherit; font: inherit; font-weight: bold; padding: 0; }
     textarea { resize: both; height: 100%; min-height: 1.4em; }
     .patient-table input, .patient-table textarea { min-height: 1.35em; }
@@ -3633,7 +3642,7 @@ ${rowsHtml}
             <tr><th>Date of Discharge and Time&nbsp;:</th><td><input type="datetime-local" aria-label="Date and time of discharge" value="${escapeAttr(data.dateOfDischargeAndTime)}"><span class="print-value" aria-hidden="true"></span></td></tr>
           </tbody>
         </table>
-        <div class="photo-box" aria-label="Patient photograph area"></div>
+        ${photoBoxHtml}
       </div>
       <table class="wide-form-table diagnosis-table">
         <tbody>
