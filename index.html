@@ -1154,7 +1154,7 @@
           group: 'patient',
           title: '02. Patient & Employee Details',
           subtitle: 'Insured employee linkage, relationship, demographics, gender, and contact address.',
-          baseOrder: ['patientName', 'employeeName', 'relation', 'dob', 'age', 'gender', 'mobile', 'city', 'address'],
+          baseOrder: ['patientName', 'employeeName', 'patientPhoto', 'relation', 'dob', 'age', 'gender', 'mobile', 'city', 'address'],
         },
         {
           group: 'admission',
@@ -1239,6 +1239,7 @@
         { key: 'mobile', header: 'Mobile', group: 'patient', inputType: 'tel', mono: true, minWidth: '128px', placeholder: '10-digit mobile' },
         { key: 'admissionType', header: 'Admission Type', group: 'admission', inputType: 'select', options: ADMISSION_TYPE_OPTIONS, minWidth: '142px' },
         { key: 'department', header: 'Department', group: 'admission', inputType: 'select', options: DEPARTMENT_OPTIONS, minWidth: '204px' },
+        { key: 'patientPhoto', header: 'Photo', group: 'patient', inputType: 'photo', minWidth: '96px', placeholder: 'Upload from View' },
         { key: 'issuedDate', header: 'Issued Date', group: 'extension', inputType: 'date', mono: true, minWidth: '120px' },
         { key: 'validityUpto', header: 'Validity Upto', group: 'extension', inputType: 'date', mono: true, minWidth: '120px' },
         { key: 'extensionDateSned', header: 'Extension date ( SNED )', group: 'extension', inputType: 'date', mono: true, minWidth: '172px' },
@@ -1313,6 +1314,7 @@
           mobile: '',
           admissionType: 'Referral',
           department: '',
+          patientPhoto: '',
           issuedDate: '',
           validityUpto: '',
           extensionDateSned: '',
@@ -1363,6 +1365,53 @@
           minimumFractionDigits: 2,
           maximumFractionDigits: 2,
         }).format(num);
+      }
+
+      const PHOTO_DATA_URL_MAX_CHARS = 45000;
+
+      async function imageFileToStoredDataUrl(file) {
+        if (!file || !file.type.startsWith('image/')) {
+          throw new Error('Please select an image file.');
+        }
+        const maxBytes = 10 * 1024 * 1024;
+        if (file.size > maxBytes) {
+          throw new Error('Image is too large. Please select an image under 10 MB.');
+        }
+
+        const objectUrl = URL.createObjectURL(file);
+        try {
+          const image = await new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => reject(new Error('Could not read this image.'));
+            img.src = objectUrl;
+          });
+
+          const sourceWidth = image.naturalWidth || image.width || 1;
+          const sourceHeight = image.naturalHeight || image.height || 1;
+          const initialScale = Math.min(1, 480 / sourceWidth, 600 / sourceHeight);
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('Image conversion is not supported in this browser.');
+
+          let scale = initialScale;
+          let quality = 0.82;
+          let lastDataUrl = '';
+          for (let attempt = 0; attempt < 14; attempt += 1) {
+            canvas.width = Math.max(1, Math.round(sourceWidth * scale));
+            canvas.height = Math.max(1, Math.round(sourceHeight * scale));
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+            lastDataUrl = canvas.toDataURL('image/jpeg', quality);
+            if (lastDataUrl.length <= PHOTO_DATA_URL_MAX_CHARS) return lastDataUrl;
+            scale *= 0.82;
+            quality = Math.max(0.42, quality - 0.05);
+          }
+          throw new Error('Could not compress this image small enough to save as code.');
+        } finally {
+          URL.revokeObjectURL(objectUrl);
+        }
       }
 
       function parseImplantRows(jsonStr) {
@@ -1447,6 +1496,28 @@
       function getGoogleImplantsSheetName(sheetName) {
         const baseName = String(sheetName || 'ESIC_Claims_Register').trim() || 'ESIC_Claims_Register';
         return `${baseName.substring(0, 91)}_Implants`;
+      }
+
+      function getGooglePhotosSheetName(sheetName) {
+        const baseName = String(sheetName || 'ESIC_Claims_Register').trim() || 'ESIC_Claims_Register';
+        return `${baseName.substring(0, 93)}_Photos`;
+      }
+
+      function collectGooglePhotoRows(records) {
+        return (records || [])
+          .map((record) => {
+            const photo = String(record.patientPhoto ?? '').trim();
+            if (!photo) return null;
+            return {
+              recordKey: getRecordImplantKey(record),
+              claimSrNo: String(record.srNo ?? '').trim(),
+              claimId: String(record.claimId ?? '').trim(),
+              ipNoEsic: String(record.ipNoEsic ?? '').trim(),
+              patientName: String(record.patientName ?? '').trim(),
+              patientPhoto: photo,
+            };
+          })
+          .filter(Boolean);
       }
 
       function formatDisplayDate(isoDate) {
@@ -1614,6 +1685,7 @@
             mobile: '9826044128',
             admissionType: 'Referral',
             department: 'Gastro & gastro Surgery',
+            patientPhoto: '',
             issuedDate: '2026-10-10',
             validityUpto: '2026-10-16',
             extensionDateSned: '2026-10-15',
@@ -1653,6 +1725,7 @@
             mobile: '9425078310',
             admissionType: 'Emergency',
             department: 'Cardiology',
+            patientPhoto: '',
             issuedDate: fiveDaysAgo,
             validityUpto: twoDaysAhead,
             extensionDateSned: '',
@@ -1809,6 +1882,10 @@
         dispensaryadd: 'dispensaryAdd',
         dispensaryaddress: 'dispensaryAdd',
         dispensary: 'dispensaryAdd',
+        photo: 'patientPhoto',
+        patientphoto: 'patientPhoto',
+        patientimage: 'patientPhoto',
+        uploadedphoto: 'patientPhoto',
       };
       function googleCanonicalKey(header) {
         return GOOGLE_HEADER_ALIASES[normalizeHeader(header)] || '';
@@ -1916,6 +1993,8 @@ ${bodyRows}
                 .map((o) => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`)
                 .join('');
               inputEl = `<select id="f_${col.key}" name="${col.key}">${opts}</select>`;
+            } else if (col.inputType === 'photo') {
+              inputEl = `<input type="text" id="f_${col.key}" name="${col.key}" placeholder="${escapeHtml(col.placeholder ?? '')}" />`;
             } else if (col.inputType === 'textarea') {
               inputEl = `<input type="text" id="f_${col.key}" name="${col.key}" placeholder="${escapeHtml(col.placeholder ?? '')}" />`;
             } else {
@@ -2128,6 +2207,15 @@ const IMPLANTS_HEADERS = [
   'Name of Implants',
   'Amount',
 ];
+const PHOTOS_SHEET_SUFFIX = '_Photos';
+const PHOTOS_HEADERS = [
+  'Record Key',
+  'Claim SR NO',
+  'Claim ID',
+  'IP No. ( ESIC )',
+  'Patient Name',
+  'Photo Code (Base64 Data URL)',
+];
 
 const SCHEMA = [
 ${schemaLines}
@@ -2135,6 +2223,7 @@ ${schemaLines}
 
 const NUMERIC_KEYS = new Set(${JSON.stringify(numericKeys)});
 const HEADER_ALIASES = ${JSON.stringify(GOOGLE_HEADER_ALIASES)};
+const IMAGE_CODE_KEYS = new Set(['patientPhoto']);
 function normHeader(value) { return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
 
 function getOrCreateSheet(sheetName) {
@@ -2150,6 +2239,20 @@ function getOrCreateSheet(sheetName) {
 function getImplantsSheetName(sheetName) {
   const baseName = String(sheetName || DEFAULT_SHEET_NAME).trim() || DEFAULT_SHEET_NAME;
   return baseName.substring(0, 100 - IMPLANTS_SHEET_SUFFIX.length) + IMPLANTS_SHEET_SUFFIX;
+}
+
+function getPhotosSheetName(sheetName) {
+  const baseName = String(sheetName || DEFAULT_SHEET_NAME).trim() || DEFAULT_SHEET_NAME;
+  return baseName.substring(0, 100 - PHOTOS_SHEET_SUFFIX.length) + PHOTOS_SHEET_SUFFIX;
+}
+
+function getRecordKey(row) {
+  return JSON.stringify([
+    String(row.srNo || '').trim(),
+    String(row.claimId || '').trim(),
+    String(row.ipNoEsic || '').trim(),
+    String(row.patientName || '').trim(),
+  ]);
 }
 
 function formatCellForRead(val, type) {
@@ -2185,11 +2288,30 @@ function getImplantRows(sheetName) {
   });
 }
 
+function getPhotoRows(sheetName) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(getPhotosSheetName(sheetName));
+  if (!sheet || sheet.getLastRow() < 2) return [];
+  const values = sheet.getRange(1, 1, sheet.getLastRow(), PHOTOS_HEADERS.length).getValues();
+  return values.slice(1).filter(function (row) {
+    return row.some(function (cell) { return cell !== '' && cell !== null && cell !== undefined; });
+  }).map(function (row) {
+    return {
+      recordKey: String(row[0] || ''),
+      claimSrNo: String(row[1] || ''),
+      claimId: String(row[2] || ''),
+      ipNoEsic: String(row[3] || ''),
+      patientName: String(row[4] || ''),
+      patientPhoto: String(row[5] || ''),
+    };
+  });
+}
+
 function doGet(e) {
   try {
     const params = (e && e.parameter) ? e.parameter : {};
     const sheet = getOrCreateSheet(params.sheetName);
     const implantRows = getImplantRows(sheet.getName());
+    const photoRows = getPhotoRows(sheet.getName());
     const lastRow = sheet.getLastRow();
     const lastCol = sheet.getLastColumn();
 
@@ -2201,6 +2323,7 @@ function doGet(e) {
         keys: SCHEMA.map(function (c) { return c.key; }),
         rows: [],
         implantRows: implantRows,
+        photoRows: photoRows,
       });
     }
 
@@ -2242,12 +2365,24 @@ function doGet(e) {
       rows.push(obj);
     }
 
+    // Merge photo codes from separate Photos sheet into rows.
+    var photoMap = {};
+    photoRows.forEach(function (p) {
+      var key = p.recordKey || JSON.stringify([String(p.claimSrNo || ''), String(p.claimId || ''), String(p.ipNoEsic || ''), String(p.patientName || '')]);
+      if (key && p.patientPhoto) photoMap[key] = p.patientPhoto;
+    });
+    rows.forEach(function (row) {
+      var key = getRecordKey(row);
+      if (photoMap[key]) row.patientPhoto = photoMap[key];
+    });
+
     return jsonResponse({
       ok: true,
       sheetName: sheet.getName(),
       headers: headers,
       rows: rows,
       implantRows: implantRows,
+      photoRows: photoRows,
       syncedAt: new Date().toISOString(),
     });
   } catch (err) {
@@ -2281,6 +2416,7 @@ function doPost(e) {
         return activeColumns.map(function (col) {
           const val = row[col.key];
           if (val === null || val === undefined || val === '') return '';
+          if (IMAGE_CODE_KEYS.has(col.key)) return String(val).slice(0, 49000);
           if (col.type === 'number' || NUMERIC_KEYS.has(col.key)) {
             const num = Number(String(val).replace(/[^0-9.-]/g, ''));
             return isNaN(num) ? String(val) : num;
@@ -2334,13 +2470,42 @@ function doPost(e) {
       implantSheet.getRange(2, IMPLANTS_HEADERS.length, implantMatrix.length, 1).setNumberFormat('#,##0.00');
     }
 
+    const photoSheetName = getPhotosSheetName(sheet.getName());
+    const photoSheet = getOrCreateSheet(photoSheetName);
+    const photoRows = Array.isArray(payload.photoRows) ? payload.photoRows : [];
+    photoSheet.clearContents();
+    const photoHeaderRange = photoSheet.getRange(1, 1, 1, PHOTOS_HEADERS.length);
+    photoHeaderRange.setValues([PHOTOS_HEADERS]);
+    photoHeaderRange.setFontWeight('bold');
+    photoHeaderRange.setBackground('#f1f5f9');
+    photoSheet.setFrozenRows(1);
+
+    if (photoRows.length > 0) {
+      const photoMatrix = photoRows.map(function (row) {
+        return [
+          String(row.recordKey || ''),
+          String(row.claimSrNo || ''),
+          String(row.claimId || ''),
+          String(row.ipNoEsic || ''),
+          String(row.patientName || ''),
+          String(row.patientPhoto || '').slice(0, 49000),
+        ];
+      });
+      const photoDataRange = photoSheet.getRange(2, 1, photoMatrix.length, PHOTOS_HEADERS.length);
+      photoDataRange.setValues(photoMatrix);
+      photoDataRange.setWrap(true);
+      photoSheet.getRange(2, 1, photoMatrix.length, PHOTOS_HEADERS.length).setNumberFormat('@');
+    }
+
     return jsonResponse({
       ok: true,
       sheetName: sheet.getName(),
       implantsSheetName: implantSheetName,
+      photoSheetName: photoSheetName,
       columnCount: headers.length,
       rowCount: rows.length,
       implantRowCount: implantRows.length,
+      photoRowCount: photoRows.length,
       syncedAt: new Date().toISOString(),
     });
   } catch (err) {
@@ -2798,6 +2963,7 @@ function jsonResponse(obj) {
           chiefComplaint: (chiefComplaint ?? '').toString().trim(),
           cghsCode: (cghsCode ?? '').toString().trim(),
           managementOf: (record.department ?? '').trim(),
+          patientPhoto: (record.patientPhoto ?? '').toString().trim(),
         };
       }
 
@@ -2822,6 +2988,13 @@ function jsonResponse(obj) {
         const dispensaryAddHtml = dispensaryAddRaw
           ? escapeHtmlText(dispensaryAddRaw).replace(/\r?\n/g, '<br>')
           : '__________________________________';
+        const photoRaw = (data.patientPhoto ?? '').toString().trim();
+        const safePhoto = (photoRaw.startsWith('data:image/') && !photoRaw.includes('"') && !photoRaw.includes('<') && !photoRaw.includes('>'))
+          ? photoRaw
+          : '';
+        const photoBlockHtml = safePhoto
+          ? `<div class="photo-block" aria-label="Patient photo"><img src="${safePhoto}" alt="Patient photo" class="patient-photo"></div>`
+          : '';
 
         return `<!DOCTYPE html>
 <html lang="en">
@@ -2855,6 +3028,8 @@ function jsonResponse(obj) {
     .bold { font-weight: bold; }
     .arial { font-family: Arial, Helvetica, sans-serif; }
     .tnr { font-family: "Times New Roman", Times, serif; }
+    .photo-block { width: 30mm; height: 36mm; border: 1px solid #000; margin: 0 0 3mm 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #fff; }
+    .photo-block img.patient-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
     [contenteditable="true"] { outline: none; min-width: 10px; display: inline-block; cursor: text; }
     [contenteditable="true"]:hover { background: #fff8c6; }
     [contenteditable="true"]:focus { background: #fff59d; }
@@ -2910,6 +3085,7 @@ function jsonResponse(obj) {
     <p class="right fs11 tnr"><span class="bold tnr" contenteditable="true" data-field="top-right">  </span></p>
     <p class="empty fs11 tnr"></p>
     <p class="empty fs11 tnr"></p>
+    ${photoBlockHtml}
     <p class="fs11 tnr"><span class="bold">To </span></p>
     <div class="fs10 arial" style="max-width: 420px; line-height: 1.4;">
       <div contenteditable="true" data-field="to-line1" style="min-height:1.2em; white-space:pre-wrap; word-break:break-word; overflow-wrap:anywhere;">${dispensaryAddHtml}</div>
@@ -4210,7 +4386,7 @@ ${rowsHtml}
       // =========================================================================
       // COMPONENTS: VIEW MODAL, EXTENSION ALERT & PRINTABLE DOCUMENT MODALS
       // =========================================================================
-      function ViewRecordModal({ record, columns, nowMs, onClose, onEdit, onSendExtension }) {
+      function ViewRecordModal({ record, columns, nowMs, onClose, onEdit, onSendExtension, onUpdateRecord }) {
         useEffect(() => {
           if (!record) return;
           const handleKey = (e) => { if (e.key === 'Escape') onClose(); };
@@ -4218,10 +4394,38 @@ ${rowsHtml}
           return () => window.removeEventListener('keydown', handleKey);
         }, [record, onClose]);
 
+        const photoInputRef = useRef(null);
+        const [isPhotoSaving, setIsPhotoSaving] = useState(false);
+        const [photoError, setPhotoError] = useState(null);
+
         if (!record) return null;
 
         const duration = calculateAdmissionDuration(record.doa, record.doaTime, nowMs);
         const approvedDays = calculateApprovedExtensionDays(record.doa, record.extensionApprovedUpTo);
+
+        const handlePhotoFile = async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          setPhotoError(null);
+          setIsPhotoSaving(true);
+          try {
+            const dataUrl = await imageFileToStoredDataUrl(file);
+            if (!dataUrl.startsWith('data:image/')) throw new Error('Invalid image data');
+            if (typeof onUpdateRecord === 'function') {
+              onUpdateRecord({ ...record, patientPhoto: dataUrl });
+            }
+          } catch (err) {
+            setPhotoError(err instanceof Error ? err.message : 'Could not save this image.');
+          } finally {
+            setIsPhotoSaving(false);
+            e.target.value = '';
+          }
+        };
+
+        const handleRemovePhoto = () => {
+          setPhotoError(null);
+          onUpdateRecord({ ...record, patientPhoto: '' });
+        };
 
         const formatField = (col) => {
           const raw = (record[col.key] ?? '').trim();
@@ -4261,6 +4465,36 @@ ${rowsHtml}
               </div>
 
               <div className="grid grid-cols-1 gap-3 border-b border-slate-200 bg-slate-50/70 px-5 py-4 sm:grid-cols-3 sm:px-6">
+                <div className="sm:col-span-3 flex flex-wrap items-start gap-4 rounded-xl border border-slate-200/80 bg-white px-3.5 py-3 shadow-xs">
+                  <div className="shrink-0">
+                    <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-500 mb-2">Patient Photo</div>
+                    <div className="h-36 w-28 overflow-hidden rounded-lg border border-slate-200 bg-slate-100 flex items-center justify-center">
+                      {record.patientPhoto ? (
+                        <img src={record.patientPhoto} alt={`Patient photo - ${record.patientName || 'record'}`} className="h-full w-full object-cover" />
+                      ) : (
+                        <div className="px-2 text-center text-[11px] text-slate-400">No photo uploaded</div>
+                      )}
+                    </div>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-sm font-medium text-slate-800">Admitted patient photo</div>
+                    <p className="mt-1 text-xs text-slate-500">Upload a photo here. It will be saved as code in the record (Photo column) and shown here whenever you open View.</p>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <input ref={photoInputRef} type="file" accept="image/*" className="hidden" onChange={handlePhotoFile} />
+                      <button type="button" onClick={() => photoInputRef.current && photoInputRef.current.click()} disabled={isPhotoSaving} className="btn-primary inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold whitespace-nowrap disabled:opacity-60">
+                        <Upload className="h-3.5 w-3.5" aria-hidden="true" /> {record.patientPhoto ? 'Change Photo' : 'Upload Photo'}
+                      </button>
+                      {record.patientPhoto ? (
+                        <button type="button" onClick={handleRemovePhoto} className="btn-secondary inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium whitespace-nowrap">
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Remove
+                        </button>
+                      ) : null}
+                      {isPhotoSaving ? <span className="text-xs text-slate-500">Saving...</span> : null}
+                    </div>
+                    {photoError ? <div className="mt-2 text-xs font-medium text-red-600">{photoError}</div> : null}
+                    {record.patientPhoto ? <div className="mt-2 text-[11px] text-slate-400 font-mono">Saved in Photo column as image code (data URL).</div> : null}
+                  </div>
+                </div>
                 <div className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-white px-3.5 py-3 shadow-xs">
                   <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
                     <Clock className="h-4 w-4" aria-hidden="true" />
@@ -4323,17 +4557,38 @@ ${rowsHtml}
                       <dl className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                         {sectionCols.map((col) => {
                           const isRemarkImplants = col.key === 'remarkAndImplants';
+                          const isPhotoField = col.key === 'patientPhoto';
                           const implants = isRemarkImplants ? parseImplantRows(record.admissionImplantsJson) : [];
                           const savedRemark = isRemarkImplants ? (record.admissionRemark ?? '').trim() : '';
                           const implantsTotal = implants.reduce((sum, row) => sum + parseNumericAmount(row.amount), 0);
-                          const displayValue = isRemarkImplants ? '' : formatField(col);
+                          const displayValue = isRemarkImplants || isPhotoField ? '' : formatField(col);
                           const isEmptyValue = displayValue === '—';
                           return (
                             <div key={col.key} className={`detail-cell ${col.key === 'address' || col.key === 'diagnosis' || isRemarkImplants ? 'sm:col-span-2 lg:col-span-3' : ''}`}>
                               <dt className="text-[10px] font-semibold uppercase tracking-[0.07em] text-slate-500">
                                 {col.header}{col.formContext ? ` (${col.formContext})` : ''}
                               </dt>
-                              {isRemarkImplants && (savedRemark || implants.length > 0) ? (
+                              {isPhotoField ? (
+                                <dd className="mt-1.5">
+                                  {record.patientPhoto ? (
+                                    <div className="flex items-start gap-3">
+                                      <img
+                                        src={record.patientPhoto}
+                                        alt={`Patient photo - ${record.patientName || 'record'}`}
+                                        className="h-24 w-20 rounded-lg border border-slate-200 bg-slate-100 object-cover"
+                                      />
+                                      <div className="min-w-0 text-[11px] text-slate-500">
+                                        <div className="font-semibold text-teal-800">Photo saved as code</div>
+                                        <div className="mt-1 break-all font-mono text-[10px] text-slate-400">
+                                          {String(record.patientPhoto).slice(0, 60)}...
+                                        </div>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <span className="text-sm text-slate-400">No photo uploaded</span>
+                                  )}
+                                </dd>
+                              ) : isRemarkImplants && (savedRemark || implants.length > 0) ? (
                                 <dd className="mt-1.5 space-y-2.5">
                                   {savedRemark ? (
                                     <div className="rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900">
@@ -5177,6 +5432,7 @@ ${rowsHtml}
           setSyncMessage(null);
           try {
             const implantRows = collectGoogleImplantRows(records);
+            const photoRows = collectGooglePhotoRows(records);
             const payload = {
               action: 'sync',
               sheetName: sheetName.trim() || 'ESIC_Claims_Register',
@@ -5187,6 +5443,7 @@ ${rowsHtml}
                 return cleanRow;
               }),
               implantRows,
+              photoRows,
             };
             const res = await fetch(trimmedUrl, {
               method: 'POST',
@@ -5201,7 +5458,8 @@ ${rowsHtml}
             }
             const nowIso = new Date().toISOString();
             const implantsSheetName = getGoogleImplantsSheetName(sheetName);
-            const msg = `Synced ${records.length} claim rows and ${implantRows.length} remark/implant rows to "${sheetName.trim() || 'ESIC_Claims_Register'}" and "${implantsSheetName}".`;
+            const photosSheetName = getGooglePhotosSheetName(sheetName);
+            const msg = `Synced ${records.length} claim rows, ${implantRows.length} remark/implant rows, and ${photoRows.length} photos to "${sheetName.trim() || 'ESIC_Claims_Register'}", "${implantsSheetName}", and "${photosSheetName}".`;
             setSyncMessage({ text: msg, tone: 'success' });
             onSyncComplete(nowIso, msg);
           } catch (err) {
@@ -5280,6 +5538,14 @@ ${rowsHtml}
               return { ...rec, id: `gs-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`, createdAt: nowIso, updatedAt: nowIso };
             });
 
+            const photoGroups = new Map();
+            (Array.isArray(data.photoRows) ? data.photoRows : []).forEach((row) => {
+              const recordKey = String(row.recordKey ?? '');
+              const photo = String(row.patientPhoto ?? '').trim();
+              if (!recordKey || !photo) return;
+              photoGroups.set(recordKey, photo);
+            });
+
             const implantGroups = new Map();
             (Array.isArray(data.implantRows) ? data.implantRows : []).forEach((row) => {
               const recordKey = String(row.recordKey ?? '');
@@ -5329,13 +5595,19 @@ ${rowsHtml}
                 });
                 if (matches.length === 1) [implantGroup] = matches;
               }
-              if (!implantGroup) return;
-              record.admissionRemark = implantGroup.remark;
-              record.admissionImplantsJson = serializeImplantRows(implantGroup.implants);
-              record.remarkAndImplants = formatRemarkAndImplantsSummary(
-                record.admissionRemark,
-                implantGroup.implants
-              );
+              if (implantGroup) {
+                record.admissionRemark = implantGroup.remark;
+                record.admissionImplantsJson = serializeImplantRows(implantGroup.implants);
+                record.remarkAndImplants = formatRemarkAndImplantsSummary(
+                  record.admissionRemark,
+                  implantGroup.implants
+                );
+              }
+
+              const photoFromSheet = photoGroups.get(getRecordImplantKey(record)) || photoGroups.get(JSON.stringify(['', String(record.claimId ?? '').trim(), '', String(record.patientName ?? '').trim()])) || '';
+              if (!String(record.patientPhoto ?? '').trim() && photoFromSheet) {
+                record.patientPhoto = photoFromSheet;
+              }
             });
 
             onLoadFromSheet(loadedRecords, discoveredCustom, mode);
@@ -5603,6 +5875,9 @@ ${rowsHtml}
         const [renameDraft, setRenameDraft] = useState('');
 
         const [manualSelectKeys, setManualSelectKeys] = useState({});
+        const [isPhotoSaving, setIsPhotoSaving] = useState(false);
+        const [photoError, setPhotoError] = useState(null);
+        const formPhotoInputRef = useRef(null);
 
         const [showInlineApprovePrompt, setShowInlineApprovePrompt] = useState(false);
         const [inlineSendDate, setInlineSendDate] = useState('');
@@ -5915,6 +6190,28 @@ ${rowsHtml}
           onSubmit(keepEntering);
         };
 
+        const handlePhotoUpload = async (e, col) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          setPhotoError(null);
+          setIsPhotoSaving(true);
+          try {
+            const dataUrl = await imageFileToStoredDataUrl(file);
+            if (!dataUrl.startsWith('data:image/')) throw new Error('Invalid image data');
+            handleFieldChange(col.key, dataUrl);
+          } catch (err) {
+            setPhotoError(err instanceof Error ? err.message : 'Could not save this image.');
+          } finally {
+            setIsPhotoSaving(false);
+            e.target.value = '';
+          }
+        };
+
+        const handlePhotoRemove = (col) => {
+          setPhotoError(null);
+          handleFieldChange(col.key, '');
+        };
+
         const handleFormSubmit = (e) => {
           e.preventDefault();
           validateAndSubmit(false);
@@ -6100,6 +6397,61 @@ ${rowsHtml}
                     <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
                     Permission Letter
                   </button>
+                </div>
+              ) : col.inputType === 'photo' ? (
+                <div className="flex flex-wrap items-start gap-4 rounded-xl border border-slate-200/80 bg-white px-3.5 py-3 shadow-xs">
+                  <div className="shrink-0">
+                    <div className="mb-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-500">Patient photo - upload options</div>
+                    <div className="h-36 w-28 overflow-hidden rounded-lg border border-slate-200 bg-slate-100 flex items-center justify-center">
+                      {value ? (
+                        <img
+                          src={value}
+                          alt={`Patient photo - ${formData.patientName || 'record'}`}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="px-2 text-center text-[11px] text-slate-400">No photo uploaded</div>
+                      )}
+                    </div>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-sm font-medium text-slate-800">Admitted patient photo</div>
+                    <p className="mt-1 text-xs text-slate-500">
+                      Upload a photo here. It will be saved as image code in the Photo column and shown in View.
+                    </p>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <input
+                        ref={formPhotoInputRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => void handlePhotoUpload(e, col)}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => formPhotoInputRef.current && formPhotoInputRef.current.click()}
+                        disabled={isPhotoSaving}
+                        className="btn-primary inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold whitespace-nowrap disabled:opacity-60"
+                      >
+                        <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                        {value ? 'Change Photo' : 'Upload Photo'}
+                      </button>
+                      {value ? (
+                        <button
+                          type="button"
+                          onClick={() => handlePhotoRemove(col)}
+                          className="btn-secondary inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium whitespace-nowrap"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Remove
+                        </button>
+                      ) : null}
+                      {isPhotoSaving ? <span className="text-xs text-slate-500">Converting...</span> : null}
+                    </div>
+                    {photoError ? <div className="mt-2 text-xs font-medium text-red-600">{photoError}</div> : null}
+                    {value ? (
+                      <div className="mt-2 text-[11px] text-slate-400 font-mono">Saved as image code (data URL).</div>
+                    ) : null}
+                  </div>
                 </div>
               ) : col.inputType === 'select' ? (
                 isManualSelectActive ? (
@@ -6650,7 +7002,7 @@ ${rowsHtml}
                               const col = columnMap.get(key);
                               if (!col) return null;
                               const spanClass =
-                                key === 'address' || key === 'diagnosis' || key === 'remarkAndImplants'
+                                key === 'address' || key === 'diagnosis' || key === 'remarkAndImplants' || key === 'patientPhoto'
                                   ? 'sm:col-span-2 lg:col-span-2'
                                   : '';
                               return renderField(col, spanClass);
@@ -6815,7 +7167,7 @@ ${rowsHtml}
                   <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
                     {columns.map((col) => {
                       const spanClass =
-                        col.key === 'address' || col.key === 'diagnosis' || col.key === 'remarkAndImplants'
+                        col.key === 'address' || col.key === 'diagnosis' || col.key === 'remarkAndImplants' || col.key === 'patientPhoto'
                           ? 'sm:col-span-2'
                           : '';
                       return renderField(col, spanClass);
@@ -7168,6 +7520,19 @@ ${rowsHtml}
             col.inputType === 'number'
           ) {
             return formatCurrencyValue(raw);
+          }
+
+          if (col.key === 'patientPhoto') {
+            if (!String(raw).startsWith('data:image/')) {
+              return <span className="text-slate-300">No photo</span>;
+            }
+            return (
+              <img
+                src={raw}
+                alt={`Patient photo - ${record.patientName || 'record'}`}
+                className="h-10 w-8 rounded border border-slate-200 bg-slate-100 object-cover"
+              />
+            );
           }
 
           if (col.inputType === 'date') {
@@ -9292,6 +9657,7 @@ ${rowsHtml}
               columns={allColumns}
               nowMs={nowMs}
               onClose={() => setViewingRecordId(null)}
+              onUpdateRecord={(updated) => setRecords((prev) => prev.map((rec) => (rec.id === updated.id ? updated : rec)))}
               onEdit={handleEditRecord}
               onSendExtension={(rec) => {
                 setViewingRecordId(null);
