@@ -597,6 +597,59 @@
         box-shadow: 0 40px 100px -30px rgba(2, 6, 23, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.65) inset !important;
       }
 
+      div[role="dialog"].fixed.inset-0 > div.new-entry-popup {
+        border-radius: 20px !important;
+        box-shadow: 0 40px 100px -30px rgba(2, 6, 23, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.8) inset !important;
+      }
+
+      div[role="dialog"].fixed.inset-0 > div.new-entry-popup.is-maximized {
+        border-radius: 0 !important;
+      }
+
+      .wizard-step-chip[aria-current="step"] {
+        border-color: #0f766e;
+        background: #f0fdfa;
+        color: #115e59;
+        box-shadow: 0 6px 16px -12px rgba(13, 148, 136, 0.9);
+      }
+
+      .wizard-step-chip[data-complete="true"] .section-jump-chip {
+        background: #0f766e;
+        color: #ffffff;
+      }
+
+      /* All 5 wizard steps stay visible in a compact 3+2 grid inside the popup */
+      .wizard-steps-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.4rem;
+      }
+
+      @media (min-width: 640px) {
+        .wizard-steps-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      .wizard-steps-grid .section-jump {
+        width: 100%;
+        min-width: 0;
+        border-radius: 0.7rem;
+        padding: 0.35rem 0.5rem;
+        white-space: nowrap;
+      }
+
+      .wizard-steps-grid .section-jump > span:nth-child(2) {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .wizard-steps-grid .section-jump-count {
+        margin-left: auto;
+      }
+
       /* ---------- Motion ---------- */
       @keyframes esic-rise {
         from { opacity: 0; transform: translateY(10px); }
@@ -940,6 +993,12 @@
       );
       const Check = (p) => (
         <SvgIcon {...p}><path d="M20 6 9 17l-5-5" /></SvgIcon>
+      );
+      const ChevronLeft = (p) => (
+        <SvgIcon {...p}><path d="m15 18-6-6 6-6" /></SvgIcon>
+      );
+      const ChevronRight = (p) => (
+        <SvgIcon {...p}><path d="m9 18 6-6-6-6" /></SvgIcon>
       );
       const ClipboardList = (p) => (
         <SvgIcon {...p}>
@@ -2261,7 +2320,73 @@ ${schemaLines}
 const NUMERIC_KEYS = new Set(${JSON.stringify(numericKeys)});
 const HEADER_ALIASES = ${JSON.stringify(GOOGLE_HEADER_ALIASES)};
 const IMAGE_CODE_KEYS = new Set(['patientPhoto']);
+const CLIP_WRAP_HEADERS = new Set(['address', 'dispensaryadd', 'photo', 'diagnosis', 'remarkimplants']);
 function normHeader(value) { return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+
+// Auto-adjust columns & rows, with Google Sheets wrapping > Clip on long-text columns.
+function applySheetLayout(sheet, expectedHeaderCount) {
+  if (!sheet) return;
+  const lastRow = sheet.getLastRow();
+  const lastCol = Math.max(expectedHeaderCount || 0, sheet.getLastColumn());
+  if (lastRow < 1 || lastCol < 1) return;
+
+  const headers = sheet.getRange(1, 1, 1, lastCol).getDisplayValues()[0];
+  const dataRowCount = Math.max(0, lastRow - 1);
+
+  // Set wrap strategy to CLIP for the whole sheet, explicitly including:
+  // Address, Dispensary Add, Photo, diagnosis, Remark / Implants
+  sheet.getRange(1, 1, 1, lastCol).setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+  if (dataRowCount > 0) {
+    sheet.getRange(2, 1, dataRowCount, lastCol).setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+  }
+  for (var c = 0; c < lastCol; c++) {
+    if (CLIP_WRAP_HEADERS.has(normHeader(headers[c])) && dataRowCount > 0) {
+      sheet.getRange(2, c + 1, dataRowCount, 1)
+        .setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+    }
+  }
+
+  // Auto-adjust column widths (clamped so long text or photo codes never blow up the sheet)
+  for (var col = 1; col <= lastCol; col++) {
+    const colNorm = normHeader(headers[col - 1]);
+    if (colNorm.indexOf('photocode') !== -1) {
+      sheet.setColumnWidth(col, 140);
+      continue;
+    }
+    sheet.autoResizeColumn(col);
+    let width = sheet.getColumnWidth(col);
+    let minWidth = 88;
+    let maxWidth = 340;
+    if (colNorm === 'photo') {
+      minWidth = 96;
+      maxWidth = 130;
+    } else if (colNorm === 'address' || colNorm === 'dispensaryadd' || colNorm === 'diagnosis' || colNorm === 'remarkimplants') {
+      minWidth = 180;
+      maxWidth = 320;
+    }
+    sheet.setColumnWidth(col, Math.min(maxWidth, Math.max(minWidth, width + 14)));
+  }
+
+  // Auto-adjust row heights (compact and readable)
+  if (dataRowCount > 0) {
+    sheet.autoResizeRows(2, dataRowCount);
+    for (var row = 2; row <= lastRow; row++) {
+      const h = sheet.getRowHeight(row);
+      sheet.setRowHeight(row, Math.min(52, Math.max(28, h + 6)));
+    }
+  }
+}
+
+function onOpen(e) {
+  try {
+    const tabs = SpreadsheetApp.getActiveSpreadsheet().getSheets();
+    for (var i = 0; i < tabs.length; i++) {
+      applySheetLayout(tabs[i], tabs[i].getLastColumn());
+    }
+  } catch (err) {
+    // Ignore layout errors when opening the sheet
+  }
+}
 
 function getOrCreateSheet(sheetName) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -2463,7 +2588,7 @@ function doPost(e) {
       });
 
       const dataRange = sheet.getRange(2, 1, matrix.length, headers.length);
-      dataRange.setWrap(true);
+      dataRange.setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
       activeColumns.forEach(function (col, colIdx) {
         const colRange = sheet.getRange(2, colIdx + 1, matrix.length, 1);
         if (col.type === 'number' || NUMERIC_KEYS.has(col.key)) {
@@ -2474,6 +2599,8 @@ function doPost(e) {
       });
       dataRange.setValues(matrix);
     }
+
+    applySheetLayout(sheet, headers.length);
 
     const implantSheetName = getImplantsSheetName(sheet.getName());
     const implantSheet = getOrCreateSheet(implantSheetName);
@@ -2503,9 +2630,11 @@ function doPost(e) {
       });
       const implantDataRange = implantSheet.getRange(2, 1, implantMatrix.length, IMPLANTS_HEADERS.length);
       implantDataRange.setValues(implantMatrix);
-      implantDataRange.setWrap(true);
+      implantDataRange.setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
       implantSheet.getRange(2, IMPLANTS_HEADERS.length, implantMatrix.length, 1).setNumberFormat('#,##0.00');
     }
+
+    applySheetLayout(implantSheet, IMPLANTS_HEADERS.length);
 
     const photoSheetName = getPhotosSheetName(sheet.getName());
     const photoSheet = getOrCreateSheet(photoSheetName);
@@ -2530,9 +2659,11 @@ function doPost(e) {
       });
       const photoDataRange = photoSheet.getRange(2, 1, photoMatrix.length, PHOTOS_HEADERS.length);
       photoDataRange.setValues(photoMatrix);
-      photoDataRange.setWrap(true);
+      photoDataRange.setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
       photoSheet.getRange(2, 1, photoMatrix.length, PHOTOS_HEADERS.length).setNumberFormat('@');
     }
+
+    applySheetLayout(photoSheet, PHOTOS_HEADERS.length);
 
     return jsonResponse({
       ok: true,
@@ -5954,8 +6085,12 @@ ${rowsHtml}
         onReset,
         onCancelEdit,
         onCancelEntry,
+        popupMode = false,
+        win = null,
+        onClose = null,
       }) {
         const [layoutMode, setLayoutMode] = useState('grouped');
+        const [activeStep, setActiveStep] = useState(0);
         const [validationError, setValidationError] = useState(null);
         const [readmissionMatch, setReadmissionMatch] = useState(null);
         const lastPromptedUhidRef = useRef('');
@@ -6010,6 +6145,16 @@ ${rowsHtml}
           () => parsedImplants.reduce((sum, row) => sum + parseNumericAmount(row.amount), 0),
           [parsedImplants]
         );
+
+        const activeStepIndex = Math.min(Math.max(activeStep, 0), SECTION_DEFINITIONS.length - 1);
+        const activeSection = SECTION_DEFINITIONS[activeStepIndex];
+
+        const goToStep = (index) => {
+          const clamped = Math.min(Math.max(index, 0), SECTION_DEFINITIONS.length - 1);
+          setActiveStep(clamped);
+          setValidationError(null);
+          setSelectedBuilderSection(SECTION_DEFINITIONS[clamped].group);
+        };
 
         const columnMap = useMemo(() => {
           const map = new Map();
@@ -6288,10 +6433,17 @@ ${rowsHtml}
         const validateAndSubmit = (keepEntering) => {
           if (!(formData.patientName || '').trim() && !(formData.claimId || '').trim()) {
             setValidationError('Enter at least a Patient Name or Claim ID before saving this record.');
+            if (popupMode) setActiveStep(0);
             return;
           }
           setValidationError(null);
+          if (popupMode && keepEntering) setActiveStep(0);
           onSubmit(keepEntering);
+        };
+
+        const handleResetFields = () => {
+          goToStep(0);
+          onReset();
         };
 
         const handlePhotoUpload = async (e, col) => {
@@ -6640,10 +6792,10 @@ ${rowsHtml}
         };
 
         return (
-          <section className={`surface-card animate-rise ${isEditing ? 'ring-1 ring-amber-300/60' : ''}`}>
-            <div className="card-topline" />
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 bg-gradient-to-r from-white via-white to-teal-50/40 px-5 py-4 sm:px-6">
-              <div className="flex items-start gap-3">
+          <section className={popupMode ? 'flex min-h-0 flex-1 flex-col bg-white' : `surface-card animate-rise ${isEditing ? 'ring-1 ring-amber-300/60' : ''}`}>
+            {!popupMode ? <div className="card-topline" /> : null}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-gradient-to-r from-white via-white to-teal-50/40 px-5 py-3.5 sm:px-6">
+              <div className="flex min-w-0 items-start gap-3">
                 <span className="card-head-icon">
                   {isEditing ? (
                     <Pencil className="h-4 w-4" aria-hidden="true" />
@@ -6651,90 +6803,137 @@ ${rowsHtml}
                     <ClipboardList className="h-4 w-4" aria-hidden="true" />
                   )}
                 </span>
-                <div>
+                <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-display text-[17px] font-bold tracking-tight text-slate-900">
+                    <h2 id={popupMode ? 'new-entry-wizard-title' : undefined} className="font-display text-[17px] font-bold tracking-tight text-slate-900">
                       {isEditing
                         ? `Edit Claim Record${editingLabel ? ` — ${editingLabel}` : ''}`
                         : 'New ESIC Claim Entry'}
                     </h2>
                     {isEditing ? <span className="status-pill status-pill-amber">Editing</span> : null}
+                    {popupMode ? (
+                      <span className="status-pill status-pill-teal">
+                        Step {activeStepIndex + 1} of {SECTION_DEFINITIONS.length}
+                      </span>
+                    ) : null}
                   </div>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10.5px] font-semibold text-slate-600">
-                      <span className="h-1.5 w-1.5 rounded-full bg-teal-500" aria-hidden="true" />
-                      {columns.length} active columns
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10.5px] font-semibold text-slate-600">
-                      <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" aria-hidden="true" />
-                      {SECTION_DEFINITIONS.length} sections
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10.5px] font-semibold text-slate-600">
-                      <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true" />
-                      Auto age &amp; deduction
-                    </span>
-                  </div>
+                  {popupMode ? (
+                    <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                      {activeSection.title} — {activeSection.subtitle}
+                    </p>
+                  ) : (
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10.5px] font-semibold text-slate-600">
+                        <span className="h-1.5 w-1.5 rounded-full bg-teal-500" aria-hidden="true" />
+                        {columns.length} active columns
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10.5px] font-semibold text-slate-600">
+                        <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" aria-hidden="true" />
+                        {SECTION_DEFINITIONS.length} sections
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10.5px] font-semibold text-slate-600">
+                        <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true" />
+                        Auto age &amp; deduction
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                {!isEditing && onCancelEntry ? (
-                  <button
-                    type="button"
-                    onClick={onCancelEntry}
-                    title="Cancel this unsaved entry and close the form"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 whitespace-nowrap shrink-0"
+              {popupMode ? (
+                <div className="flex items-center gap-2 shrink-0">
+                  <label
+                    className="btn-secondary inline-flex h-8 max-w-full cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-semibold"
+                    title="Hide or show Add / Remove ESIC Claim Entry Box & Header Name options"
                   >
-                    <X className="h-3.5 w-3.5" aria-hidden="true" />
-                    Cancel Entry
-                  </button>
-                ) : null}
-
-                <label className="btn-secondary inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg px-3 text-xs font-semibold whitespace-nowrap shrink-0">
-                  <input
-                    type="checkbox"
-                    checked={showAddBoxBuilder}
-                    onChange={(e) => {
-                      setShowAddBoxBuilder(e.target.checked);
-                      setBuilderFeedback(null);
-                    }}
-                    className="h-4 w-4 rounded border-slate-300 accent-teal-700"
-                  />
-                  <span>Add / Remove Box &amp; Header Name</span>
-                </label>
-
-                <div
-                  className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100/80 p-1"
-                  role="group"
-                  aria-label="Form layout order"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setLayoutMode('grouped')}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
-                      layoutMode === 'grouped'
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    Grouped Sections
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setLayoutMode('sequential')}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
-                      layoutMode === 'sequential'
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    Exact Header Order (1–{columns.length})
-                  </button>
+                    <input
+                      type="checkbox"
+                      checked={showAddBoxBuilder}
+                      onChange={(e) => {
+                        setSelectedBuilderSection(activeSection.group);
+                        setShowAddBoxBuilder(e.target.checked);
+                        setBuilderFeedback(null);
+                      }}
+                      className="h-3.5 w-3.5 shrink-0 rounded border-slate-300 accent-teal-700"
+                    />
+                    <span className="max-w-[205px] truncate">
+                      Add / Remove ESIC Claim Entry Box &amp; Header Name
+                    </span>
+                    <span className="rounded bg-white/80 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-teal-800">
+                      {showAddBoxBuilder ? 'Hide' : 'Show'}
+                    </span>
+                  </label>
+                  {win ? (
+                    <WindowControls
+                      winMode={win.winMode}
+                      onMinimize={win.minimize}
+                      onToggleMaximize={win.toggleMaximize}
+                      onClose={onClose}
+                      label="New ESIC Claim Entry"
+                      compact
+                    />
+                  ) : null}
                 </div>
-              </div>
+              ) : (
+                <div className="flex flex-wrap items-center gap-3">
+                  {!isEditing && onCancelEntry ? (
+                    <button
+                      type="button"
+                      onClick={onCancelEntry}
+                      title="Cancel this unsaved entry and close the form"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 whitespace-nowrap shrink-0"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      Cancel Entry
+                    </button>
+                  ) : null}
+
+                  <label className="btn-secondary inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg px-3 text-xs font-semibold whitespace-nowrap shrink-0">
+                    <input
+                      type="checkbox"
+                      checked={showAddBoxBuilder}
+                      onChange={(e) => {
+                        setShowAddBoxBuilder(e.target.checked);
+                        setBuilderFeedback(null);
+                      }}
+                      className="h-4 w-4 rounded border-slate-300 accent-teal-700"
+                    />
+                    <span>Add / Remove Box &amp; Header Name</span>
+                  </label>
+
+                  <div
+                    className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100/80 p-1"
+                    role="group"
+                    aria-label="Form layout order"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setLayoutMode('grouped')}
+                      className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+                        layoutMode === 'grouped'
+                          ? 'bg-white text-slate-900 shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Grouped Sections
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLayoutMode('sequential')}
+                      className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+                        layoutMode === 'sequential'
+                          ? 'bg-white text-slate-900 shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Exact Header Order (1–{columns.length})
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
 
-            {isEditing ? (
+            {isEditing && !popupMode ? (
               <div className="no-print flex flex-wrap items-center justify-between gap-2 border-b border-amber-200/70 bg-gradient-to-r from-amber-50 via-amber-50/70 to-white px-5 py-2 sm:px-6">
                 <span className="inline-flex items-center gap-2 text-xs font-medium text-amber-900">
                   <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-amber-100 text-amber-800">
@@ -6752,11 +6951,19 @@ ${rowsHtml}
               </div>
             ) : null}
 
-            {layoutMode === 'grouped' ? (
-              <div className="no-print section-jump-scroll flex flex-nowrap items-center gap-2 overflow-x-auto border-b border-slate-200/70 bg-slate-50/70 px-5 py-2.5 sm:px-6">
-                <span className="mr-1 shrink-0 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
-                  Jump to
-                </span>
+            {layoutMode === 'grouped' || popupMode ? (
+              <div
+                className={`no-print border-b border-slate-200/70 bg-slate-50/70 px-5 py-2.5 sm:px-6 ${
+                  popupMode
+                    ? 'wizard-steps-grid'
+                    : 'section-jump-scroll flex flex-nowrap items-center gap-2 overflow-x-auto'
+                }`}
+              >
+                {popupMode ? null : (
+                  <span className="mr-1 shrink-0 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                    Jump to
+                  </span>
+                )}
                 {SECTION_DEFINITIONS.map((section, sectionIndex) => {
                   const sectionCustomCols = customColumns.filter((c) => c.group === section.group);
                   const sectionKeys = [
@@ -6764,21 +6971,34 @@ ${rowsHtml}
                     ...sectionCustomCols.map((c) => c.key),
                   ];
                   const filledCount = sectionKeys.filter(
-                    (k) => String(formData[k] ?? '').trim() !== ''
+                    (k) => {
+                      const val = String(formData[k] ?? '').trim();
+                      return k === 'remarkAndImplants'
+                        ? Boolean(val || String(formData.admissionRemark ?? '').trim() || String(formData.admissionImplantsJson ?? '').trim())
+                        : val !== '';
+                    }
                   ).length;
+                  const isActiveStep = popupMode && sectionIndex === activeStepIndex;
+                  const isCompleteStep = popupMode && filledCount > 0 && filledCount === sectionKeys.length;
                   return (
                     <button
                       key={section.group}
                       type="button"
+                      aria-current={isActiveStep ? 'step' : undefined}
+                      data-complete={isCompleteStep ? 'true' : 'false'}
                       onClick={() => {
+                        if (popupMode) {
+                          goToStep(sectionIndex);
+                          return;
+                        }
                         const el = document.getElementById(`form-section-${section.group}`);
                         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
                       }}
-                      className="section-jump shrink-0"
+                      className={`section-jump shrink-0 ${popupMode ? 'wizard-step-chip' : ''}`}
                       title={section.title}
                     >
                       <span className="section-jump-chip">
-                        {String(sectionIndex + 1).padStart(2, '0')}
+                        {isCompleteStep ? <Check className="h-3 w-3" aria-hidden="true" /> : String(sectionIndex + 1).padStart(2, '0')}
                       </span>
                       <span>{section.title.replace(/^\d+\.\s*/, '')}</span>
                       <span className="section-jump-count">
@@ -6790,6 +7010,8 @@ ${rowsHtml}
               </div>
             ) : null}
 
+            <form onSubmit={handleFormSubmit} noValidate className={popupMode ? 'flex min-h-0 flex-1 flex-col' : ''}>
+              <div className={popupMode ? 'min-h-0 flex-1 overflow-y-auto' : ''}>
             {showAddBoxBuilder ? (
               <div className="border-b border-slate-200 bg-slate-50/90 px-5 py-5 space-y-5 sm:px-6">
                 <div>
@@ -7031,7 +7253,6 @@ ${rowsHtml}
               </div>
             ) : null}
 
-            <form onSubmit={handleFormSubmit} noValidate>
               {validationError ? (
                 <div
                   role="alert"
@@ -7043,7 +7264,8 @@ ${rowsHtml}
 
               {layoutMode === 'grouped' ? (
                 <div className="divide-y divide-slate-200/80">
-                  {SECTION_DEFINITIONS.map((section, sectionIndex) => {
+                  {(popupMode ? [activeSection] : SECTION_DEFINITIONS).map((section, sectionIndex) => {
+                    const actualSectionIndex = popupMode ? activeStepIndex : sectionIndex;
                     const sectionCustomCols = customColumns.filter((c) => c.group === section.group);
                     const orderedKeys = [
                       ...section.baseOrder.filter((k) => !hiddenBaseKeys.includes(k)),
@@ -7051,11 +7273,11 @@ ${rowsHtml}
                     ];
 
                     return (
-                      <fieldset key={section.group} id={`form-section-${section.group}`} className={`relative scroll-mt-28 px-5 py-6 sm:px-6 ${sectionIndex % 2 === 1 ? 'bg-slate-50/40' : ''}`}>
+                      <fieldset key={section.group} id={`form-section-${section.group}`} className={`relative scroll-mt-28 px-5 py-6 sm:px-6 ${actualSectionIndex % 2 === 1 ? 'bg-slate-50/40' : ''}`}>
                         <div className="form-section-head mb-5 flex flex-wrap items-start justify-between gap-3">
                           <div className="flex items-start gap-3">
                             <span className="section-index" aria-hidden="true">
-                              {String(sectionIndex + 1).padStart(2, '0')}
+                              {String(actualSectionIndex + 1).padStart(2, '0')}
                             </span>
                             <div>
                               <div className="font-display text-sm font-bold tracking-tight text-slate-900">
@@ -7113,13 +7335,13 @@ ${rowsHtml}
                             All boxes in this section were removed. Enable &ldquo;Add / Remove Box &amp; Header Name&rdquo; above to restore or add boxes.
                           </p>
                         ) : (
-                          <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                          <div className={popupMode ? 'grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2' : 'grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'}>
                             {orderedKeys.map((key) => {
                               const col = columnMap.get(key);
                               if (!col) return null;
                               const spanClass =
                                 key === 'address' || key === 'diagnosis' || key === 'remarkAndImplants' || key === 'patientPhoto'
-                                  ? 'sm:col-span-2 lg:col-span-2'
+                                  ? popupMode ? 'sm:col-span-2' : 'sm:col-span-2 lg:col-span-2'
                                   : '';
                               return renderField(col, spanClass);
                             })}
@@ -7292,69 +7514,157 @@ ${rowsHtml}
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-gradient-to-r from-slate-50 via-white to-teal-50/50 px-5 py-4 sm:px-6">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={onReset}
-                    className="btn-secondary inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium whitespace-nowrap shrink-0"
-                  >
-                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                    Reset Fields
-                  </button>
-                  {isEditing ? (
+              </div>
+
+              {popupMode ? (
+                <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-gradient-to-r from-slate-50 via-white to-teal-50/50 px-5 py-3.5 sm:px-6">
+                  <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={onCancelEdit}
-                      className="inline-flex h-10 items-center rounded-lg px-4 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 whitespace-nowrap shrink-0"
+                      onClick={onCancelEntry || onClose}
+                      title="Discard this unsaved entry and close the popup"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-3 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 whitespace-nowrap shrink-0"
                     >
-                      Cancel Edit
-                    </button>
-                  ) : onCancelEntry ? (
-                    <button
-                      type="button"
-                      onClick={onCancelEntry}
-                      title="Discard this unsaved entry and close the form"
-                      className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-4 text-sm font-medium text-rose-700 transition-colors hover:bg-rose-100 whitespace-nowrap shrink-0"
-                    >
-                      <X className="h-4 w-4" aria-hidden="true" />
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
                       Cancel Entry
                     </button>
-                  ) : null}
-                </div>
-
-                <div className="hidden flex-1 items-center justify-center gap-3 px-3 md:flex">
-                  <div className="h-1.5 w-full max-w-[170px] overflow-hidden rounded-full bg-slate-200/80">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-teal-600 via-teal-500 to-emerald-400 transition-[width] duration-300"
-                      style={{ width: `${formCompletion.pct}%` }}
-                    />
-                  </div>
-                  <span className="font-mono text-[10.5px] font-semibold text-slate-500 whitespace-nowrap">
-                    {formCompletion.filled}/{formCompletion.total} · {formCompletion.pct}% filled
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3">
-                  {!isEditing ? (
                     <button
                       type="button"
-                      onClick={() => validateAndSubmit(true)}
-                      className="btn-soft inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium whitespace-nowrap shrink-0"
+                      onClick={handleResetFields}
+                      className="btn-secondary inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-medium whitespace-nowrap shrink-0"
                     >
-                      <Plus className="h-4 w-4" aria-hidden="true" />
-                      Save &amp; Add Next
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      Reset
                     </button>
-                  ) : null}
-                  <button
-                    type="submit"
-                    className="btn-primary inline-flex h-10 items-center gap-2 rounded-lg px-5 text-sm font-semibold whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
-                  >
-                    <Check className="h-4 w-4" aria-hidden="true" />
-                    {isEditing ? 'Update Record' : 'Save Record'}
-                  </button>
+                  </div>
+
+                  <div className="hidden flex-1 items-center justify-center gap-2.5 px-2 md:flex">
+                    <div className="h-1.5 w-full max-w-[130px] overflow-hidden rounded-full bg-slate-200/80">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-teal-600 via-teal-500 to-emerald-400 transition-[width] duration-300"
+                        style={{ width: `${((activeStepIndex + 1) / SECTION_DEFINITIONS.length) * 100}%` }}
+                      />
+                    </div>
+                    <span className="font-mono text-[10px] font-semibold text-slate-500 whitespace-nowrap">
+                      Step {activeStepIndex + 1}/{SECTION_DEFINITIONS.length} · {formCompletion.pct}% filled
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {activeStepIndex > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => goToStep(activeStepIndex - 1)}
+                        className="btn-secondary inline-flex h-9 items-center gap-1 rounded-lg px-3 text-xs font-semibold whitespace-nowrap shrink-0"
+                      >
+                        <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                        Back
+                      </button>
+                    ) : null}
+                    {activeStepIndex < SECTION_DEFINITIONS.length - 1 ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => validateAndSubmit(false)}
+                          className="inline-flex h-9 items-center rounded-lg px-2.5 text-xs font-semibold text-teal-800 transition-colors hover:bg-teal-50 whitespace-nowrap shrink-0"
+                        >
+                          Save Now
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => goToStep(activeStepIndex + 1)}
+                          className="btn-primary inline-flex h-9 items-center gap-1 rounded-lg px-3.5 text-xs font-semibold whitespace-nowrap shrink-0"
+                        >
+                          Next
+                          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => validateAndSubmit(true)}
+                          className="btn-soft inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold whitespace-nowrap shrink-0"
+                        >
+                          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                          Save &amp; Add Next
+                        </button>
+                        <button
+                          type="submit"
+                          className="btn-primary inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-xs font-semibold whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+                        >
+                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                          Save Record
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-gradient-to-r from-slate-50 via-white to-teal-50/50 px-5 py-4 sm:px-6">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={onReset}
+                      className="btn-secondary inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium whitespace-nowrap shrink-0"
+                    >
+                      <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                      Reset Fields
+                    </button>
+                    {isEditing ? (
+                      <button
+                        type="button"
+                        onClick={onCancelEdit}
+                        className="inline-flex h-10 items-center rounded-lg px-4 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 whitespace-nowrap shrink-0"
+                      >
+                        Cancel Edit
+                      </button>
+                    ) : onCancelEntry ? (
+                      <button
+                        type="button"
+                        onClick={onCancelEntry}
+                        title="Discard this unsaved entry and close the form"
+                        className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-4 text-sm font-medium text-rose-700 transition-colors hover:bg-rose-100 whitespace-nowrap shrink-0"
+                      >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                        Cancel Entry
+                      </button>
+                    ) : null}
+                  </div>
+
+                  <div className="hidden flex-1 items-center justify-center gap-3 px-3 md:flex">
+                    <div className="h-1.5 w-full max-w-[170px] overflow-hidden rounded-full bg-slate-200/80">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-teal-600 via-teal-500 to-emerald-400 transition-[width] duration-300"
+                        style={{ width: `${formCompletion.pct}%` }}
+                      />
+                    </div>
+                    <span className="font-mono text-[10.5px] font-semibold text-slate-500 whitespace-nowrap">
+                      {formCompletion.filled}/{formCompletion.total} · {formCompletion.pct}% filled
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    {!isEditing ? (
+                      <button
+                        type="button"
+                        onClick={() => validateAndSubmit(true)}
+                        className="btn-soft inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium whitespace-nowrap shrink-0"
+                      >
+                        <Plus className="h-4 w-4" aria-hidden="true" />
+                        Save &amp; Add Next
+                      </button>
+                    ) : null}
+                    <button
+                      type="submit"
+                      className="btn-primary inline-flex h-10 items-center gap-2 rounded-lg px-5 text-sm font-semibold whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+                    >
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                      {isEditing ? 'Update Record' : 'Save Record'}
+                    </button>
+                  </div>
+                </div>
+              )}
             </form>
 
             <ModalPortal>
@@ -7483,6 +7793,49 @@ ${rowsHtml}
       }
 
       // =========================================================================
+      // NEW ENTRY 5-STEP POPUP WIZARD
+      // =========================================================================
+      function NewEntryWizardModal({ isOpen, onClose, claimFormProps }) {
+        const handleCloseRequest = useCallback(() => {
+          // Let nested dialogs (Remark / Implants, Query Date, etc.) handle Escape first.
+          if (document.querySelectorAll('div[role="dialog"]').length > 1) return;
+          onClose();
+        }, [onClose]);
+        const win = useWindowControls(handleCloseRequest, isOpen);
+        if (!isOpen) return null;
+        return (
+          <ModalPortal>
+            {win.winMode === 'minimized' ? (
+              <MinimizedWindowBar title="New ESIC Claim Entry" onRestore={win.restore} onClose={onClose} zClass="z-[65]" />
+            ) : null}
+            <div
+              className={`fixed inset-0 z-[55] flex items-center justify-center bg-slate-950/55 backdrop-blur-sm ${
+                win.winMode === 'minimized' ? 'hidden' : win.winMode === 'maximized' ? 'p-0' : 'p-3 sm:p-5'
+              }`}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="new-entry-wizard-title"
+            >
+              <div
+                className={`new-entry-popup animate-rise flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden border border-slate-200/80 bg-white ${
+                  win.winMode === 'maximized' ? 'is-maximized h-full max-h-none max-w-none' : ''
+                }`}
+              >
+                <div className="card-topline" />
+                <ClaimForm
+                  {...claimFormProps}
+                  popupMode
+                  win={win}
+                  onClose={handleCloseRequest}
+                  onCancelEntry={onClose}
+                />
+              </div>
+            </div>
+          </ModalPortal>
+        );
+      }
+
+      // =========================================================================
       // CLAIM TABLE COMPONENT
       // =========================================================================
       const COLUMN_FILTER_TABS = [
@@ -7550,17 +7903,10 @@ ${rowsHtml}
           [records, selectedRecordId]
         );
 
-        const uniqueStatuses = useMemo(() => {
-          const set = new Set(STATUS_OPTIONS);
-          records.forEach((r) => {
-            if ((r.status || '').trim()) set.add(r.status.trim());
-          });
-          return Array.from(set).sort();
-        }, [records]);
-
         const filteredRecords = useMemo(() => {
           const q = searchQuery.trim().toLowerCase();
           return records.filter((rec) => {
+            // Search always includes all statuses unless a Status Overview tile is active.
             if (statusFilter !== 'all' && (rec.status || '').trim() !== statusFilter) {
               return false;
             }
@@ -7883,19 +8229,13 @@ ${rowsHtml}
                     />
                   </div>
 
-                  <select
-                    value={statusFilter}
-                    onChange={(e) => onStatusFilterChange(e.target.value)}
-                    aria-label="Filter by claim status"
-                    className="esic-input h-9 px-3 text-xs font-medium text-slate-700"
+                  <span
+                    aria-label="Showing all claim statuses"
+                    title="Search always includes every status"
+                    className="esic-input inline-flex h-9 items-center px-3 text-xs font-medium text-slate-700 whitespace-nowrap shrink-0"
                   >
-                    <option value="all">All Statuses</option>
-                    {uniqueStatuses.map((status) => (
-                      <option key={status} value={status}>
-                        {status}
-                      </option>
-                    ))}
-                  </select>
+                    All Statuses
+                  </span>
                 </div>
 
                 <div
@@ -8342,8 +8682,10 @@ ${rowsHtml}
         const [customColumns, setCustomColumns] = useState(loadCustomColumns);
         const [hiddenBaseKeys, setHiddenBaseKeys] = useState(loadHiddenBaseKeys);
         const [editingId, setEditingId] = useState(null);
-        const [isClaimFormOpen, setIsClaimFormOpen] = useState(false);
         const [claimStatusFilter, setClaimStatusFilter] = useState('all');
+        const [isClaimFormOpen, setIsClaimFormOpen] = useState(false);
+        const [entryOpenMode, setEntryOpenMode] = useState('inline');
+        const [wizardSessionKey, setWizardSessionKey] = useState(0);
         const [viewingRecordId, setViewingRecordId] = useState(null);
         const [proformaRecordId, setProformaRecordId] = useState(null);
         const [formP2RecordId, setFormP2RecordId] = useState(null);
@@ -8638,10 +8980,9 @@ ${rowsHtml}
             ? filteredSummary
             : allRecordsTotals;
 
-        const handleDashboardStatusFilter = (status) => {
-          setClaimStatusFilter(status);
-          setIsClaimFormOpen(false);
-          setActiveView('register');
+        // Status Overview tiles auto-filter the register; clicking the active tile clears the filter.
+        const handleStatusTileClick = (status) => {
+          setClaimStatusFilter((prev) => (prev === status ? 'all' : status));
         };
 
         const showNotice = useCallback((text, tone = 'success') => {
@@ -8664,15 +9005,20 @@ ${rowsHtml}
 
         const handleStartNewEntry = () => {
           resetForNewEntry(records, customColumns);
+          setClaimStatusFilter('all');
+          setEntryOpenMode('wizard');
+          setWizardSessionKey((k) => k + 1);
           setIsClaimFormOpen(true);
-          setActiveView('entry');
           window.requestAnimationFrame(() => {
-            if (formAnchorRef.current) {
-              formAnchorRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
             const firstInput = document.getElementById('field-claimId');
             if (firstInput) firstInput.focus();
           });
+        };
+
+        const handleCancelWizardEntry = () => {
+          resetForNewEntry(records, customColumns);
+          setIsClaimFormOpen(false);
+          showNotice('Entry cancelled. No record was saved.');
         };
 
         const handleAddCustomColumn = (header, group, inputType) => {
@@ -8747,6 +9093,7 @@ ${rowsHtml}
         };
 
         const handleFormSubmit = (keepEntering) => {
+          setClaimStatusFilter('all');
           const now = new Date().toISOString();
           const cleanedForm = { ...formData };
           allColumns.forEach((col) => {
@@ -8815,6 +9162,9 @@ ${rowsHtml}
           }
 
           if (keepEntering) {
+            if (entryOpenMode === 'wizard') {
+              setWizardSessionKey((k) => k + 1);
+            }
             window.requestAnimationFrame(() => {
               const firstInput = document.getElementById('field-claimId');
               if (firstInput) firstInput.focus();
@@ -8835,6 +9185,7 @@ ${rowsHtml}
           delete copiedForm.id;
           setEditingId(null);
           setFormData(copiedForm);
+          setEntryOpenMode('inline');
           setIsClaimFormOpen(true);
           setActiveView('entry');
           showNotice('Re-admission: copied all data from ' + String(record.patientName || record.claimId || 'the existing record') + ' into new SR NO ' + nextSrNo + '. Review and save.');
@@ -8857,6 +9208,7 @@ ${rowsHtml}
           nextForm.queryDate = normalizeDateInputValue(record.queryDate || '');
           nextForm.queryResolvedDate = normalizeDateInputValue(record.queryResolvedDate || '');
           setEditingId(record.id);
+          setEntryOpenMode('inline');
           setIsClaimFormOpen(true);
           setFormData(nextForm);
           setActiveView('entry');
@@ -9216,6 +9568,40 @@ ${rowsHtml}
                       'Generate a self-contained form or table snippet with every active header and record already embedded.',
                   };
 
+        const claimFormBaseProps = {
+          columns: allColumns,
+          customColumns,
+          hiddenBaseKeys,
+          records,
+          formData,
+          isEditing: Boolean(editingId),
+          editingLabel,
+          nowMs,
+          onChange: setFormData,
+          onAddCustomColumn: handleAddCustomColumn,
+          onRemoveCustomColumn: handleRemoveCustomColumn,
+          onRenameCustomColumn: handleRenameCustomColumn,
+          onHideBaseColumn: handleHideBaseColumn,
+          onRestoreBaseColumn: handleRestoreBaseColumn,
+          onRestoreAllBaseColumns: handleRestoreAllBaseColumns,
+          onCopyExistingRecord: handleCopyExistingRecord,
+          onSubmit: handleFormSubmit,
+          onOpenPermissionLetter: (draft) => {
+            setPermissionLetterRecordId(null);
+            setPermissionLetterDraft({ ...draft });
+          },
+          onReset: () => setFormData(createEmptyForm(computeNextSrNo(records), customColumns)),
+          onCancelEdit: () => {
+            resetForNewEntry(records, customColumns);
+            setIsClaimFormOpen(false);
+          },
+          onCancelEntry: () => {
+            resetForNewEntry(records, customColumns);
+            setIsClaimFormOpen(false);
+            showNotice('Entry cancelled. No record was saved.');
+          },
+        };
+
         return (
           <div className="min-h-screen text-slate-900 flex flex-col">
             <header className="app-header no-print sticky top-0 z-30">
@@ -9223,6 +9609,7 @@ ${rowsHtml}
                 <button
                   type="button"
                   onClick={() => {
+                    setEntryOpenMode('inline');
                     setIsClaimFormOpen(true);
                     setActiveView('entry');
                   }}
@@ -9315,7 +9702,10 @@ ${rowsHtml}
                     key={item.id}
                     type="button"
                     onClick={() => {
-                      if (item.id === 'entry') setIsClaimFormOpen(true);
+                      if (item.id === 'entry') {
+                        setEntryOpenMode('inline');
+                        setIsClaimFormOpen(true);
+                      }
                       setActiveView(item.id);
                     }}
                     className={`rounded-full px-3 py-1.5 whitespace-nowrap shrink-0 transition-colors ${
@@ -9410,6 +9800,7 @@ ${rowsHtml}
                           <button
                             type="button"
                             onClick={() => {
+                              setEntryOpenMode('inline');
                               setIsClaimFormOpen(true);
                               setActiveView('entry');
                             }}
@@ -9443,42 +9834,6 @@ ${rowsHtml}
                 </section>
               </div>
 
-              {queryAttentionRecords.length > 0 &&
-              (activeView === 'entry' || activeView === 'register') ? (
-                <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300/70 bg-gradient-to-r from-amber-50 via-amber-50/80 to-white px-4 py-3 text-amber-900 shadow-xs">
-                  <div className="flex items-center gap-2.5">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800 ring-1 ring-amber-200">
-                      <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <div>
-                      <div className="text-sm font-semibold">
-                        Attention required — {queryAttentionRecords.length}{' '}
-                        {queryAttentionRecords.length === 1 ? 'query' : 'queries'} pending
-                      </div>
-                      <div className="text-xs text-amber-800">
-                        Open queries are highlighted in the register until a resolution date is recorded.
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleDashboardStatusFilter('Query')}
-                      className="inline-flex h-9 items-center rounded-lg border border-amber-300 bg-white px-3.5 text-xs font-medium text-amber-900 hover:bg-amber-100"
-                    >
-                      View Query Claims
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setIsQueryModalOpen(true)}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-amber-700 px-3.5 text-xs font-semibold text-white hover:bg-amber-800"
-                    >
-                      <Eye className="h-3.5 w-3.5" aria-hidden="true" /> Review
-                    </button>
-                  </div>
-                </div>
-              ) : null}
-
               {(() => {
                 const total = topKpi.displayedCount || 0;
                 const statusTiles = [
@@ -9500,7 +9855,7 @@ ${rowsHtml}
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                       <button
                         type="button"
-                        onClick={() => handleDashboardStatusFilter('all')}
+                        onClick={() => setClaimStatusFilter('all')}
                         aria-pressed={claimStatusFilter === 'all'}
                         title="Show all claims in the register"
                         className={`kpi-card group text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
@@ -9517,7 +9872,7 @@ ${rowsHtml}
                               </span>
                             </div>
                             <div className="mt-1 text-[11px] text-slate-400">
-                              {claimStatusFilter === 'all' ? 'All records visible' : 'Active status filter applied'}
+                              {activeTile ? `Filtering by ${activeTile.label}` : 'All records visible'}
                             </div>
                           </div>
                           <span className="kpi-icon bg-teal-50 text-teal-700">
@@ -9599,7 +9954,7 @@ ${rowsHtml}
                         {claimStatusFilter !== 'all' ? (
                           <button
                             type="button"
-                            onClick={() => handleDashboardStatusFilter('all')}
+                            onClick={() => setClaimStatusFilter('all')}
                             className="inline-flex h-7 items-center rounded-md border border-slate-300 bg-white px-2.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
                           >
                             Clear filter
@@ -9630,9 +9985,9 @@ ${rowsHtml}
                             <button
                               key={tile.status}
                               type="button"
-                              onClick={() => handleDashboardStatusFilter(tile.status)}
+                              onClick={() => handleStatusTileClick(tile.status)}
                               aria-pressed={isActive}
-                              title={`Filter register to ${tile.label}`}
+                              title={isActive ? `Show all statuses (clear ${tile.label} filter)` : `Filter register to ${tile.label}`}
                               className={`rounded-xl border px-3 py-2.5 text-left transition-all hover:-translate-y-0.5 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
                                 isActive ? tile.active : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60'
                               }`}
@@ -9656,40 +10011,8 @@ ${rowsHtml}
 
               {activeView === 'entry' ? (
                 <div className="space-y-8">
-                  {isClaimFormOpen ? (
-                    <ClaimForm
-                      columns={allColumns}
-                      customColumns={customColumns}
-                      hiddenBaseKeys={hiddenBaseKeys}
-                      records={records}
-                      formData={formData}
-                      isEditing={Boolean(editingId)}
-                      editingLabel={editingLabel}
-                      nowMs={nowMs}
-                      onChange={setFormData}
-                      onAddCustomColumn={handleAddCustomColumn}
-                      onRemoveCustomColumn={handleRemoveCustomColumn}
-                      onRenameCustomColumn={handleRenameCustomColumn}
-                      onHideBaseColumn={handleHideBaseColumn}
-                      onRestoreBaseColumn={handleRestoreBaseColumn}
-                      onRestoreAllBaseColumns={handleRestoreAllBaseColumns}
-                      onCopyExistingRecord={handleCopyExistingRecord}
-                      onSubmit={handleFormSubmit}
-                      onOpenPermissionLetter={(draft) => {
-                        setPermissionLetterRecordId(null);
-                        setPermissionLetterDraft({ ...draft });
-                      }}
-                      onReset={() => setFormData(createEmptyForm(computeNextSrNo(records), customColumns))}
-                      onCancelEdit={() => {
-                        resetForNewEntry(records, customColumns);
-                        setIsClaimFormOpen(false);
-                      }}
-                      onCancelEntry={() => {
-                        resetForNewEntry(records, customColumns);
-                        setIsClaimFormOpen(false);
-                        showNotice('Entry cancelled. No record was saved.');
-                      }}
-                    />
+                  {isClaimFormOpen && entryOpenMode === 'inline' ? (
+                    <ClaimForm {...claimFormBaseProps} />
                   ) : null}
 
                   <ClaimTable
@@ -9814,6 +10137,13 @@ ${rowsHtml}
                 </div>
               </div>
             </footer>
+
+            <NewEntryWizardModal
+              key={wizardSessionKey}
+              isOpen={isClaimFormOpen && entryOpenMode === 'wizard'}
+              onClose={handleCancelWizardEntry}
+              claimFormProps={claimFormBaseProps}
+            />
 
             <ViewRecordModal
               record={viewingRecord}
