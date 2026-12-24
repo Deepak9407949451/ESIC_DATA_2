@@ -589,6 +589,9 @@
         backdrop-filter: blur(7px) !important;
       }
 
+      div[role="dialog"].fixed.inset-0 > div.rounded-none {
+        border-radius: 0 !important;
+      }
       div[role="dialog"].fixed.inset-0 > div {
         border-radius: 20px !important;
         box-shadow: 0 40px 100px -30px rgba(2, 6, 23, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.65) inset !important;
@@ -3990,6 +3993,10 @@ ${rowsHtml}
         );
       }
 
+      function ModalPortal({ children }) {
+        return ReactDOM.createPortal(children, document.body);
+      }
+
       function InvoiceCalculatorModal({ isOpen, onClose, onUseTotalInImplants }) {
         const [isMinimized, setIsMinimized] = useState(false);
         const [isMaximized, setIsMaximized] = useState(false);
@@ -4520,7 +4527,7 @@ ${rowsHtml}
           <>
           {win.winMode === 'minimized' ? <MinimizedWindowBar title="Patient Claim Record" onRestore={win.restore} onClose={onClose} zClass="z-[65]" /> : null}
           <div className={`fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 ${win.winMode === 'minimized' ? 'hidden' : win.winMode === 'maximized' ? 'p-0' : 'p-4'} backdrop-blur-sm`} role="dialog" aria-modal="true" aria-labelledby="view-record-title" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-            <div className="animate-rise flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl ${win.winMode === 'maximized' ? 'h-full max-h-none max-w-none rounded-none' : ''}">
+            <div className={`animate-rise flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl ${win.winMode === 'maximized' ? 'h-full max-h-none max-w-none rounded-none' : ''}`}>
               <div className="card-topline" />
               <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200/80 px-5 py-4 sm:px-6">
                 <div className="flex items-start gap-3">
@@ -7305,6 +7312,7 @@ ${rowsHtml}
               </div>
             </form>
 
+            <ModalPortal>
             <RemarkImplantsModal
               isOpen={isRemarkImplantsOpen}
               initialMode={remarkImplantsMode}
@@ -7314,6 +7322,8 @@ ${rowsHtml}
               onSave={handleSaveRemarkAndImplants}
               onClose={() => setIsRemarkImplantsOpen(false)}
             />
+            </ModalPortal>
+            <ModalPortal>
             <ReadmissionPromptModal
               match={readmissionMatch}
               onDismiss={() => setReadmissionMatch(null)}
@@ -7323,8 +7333,10 @@ ${rowsHtml}
                 if (match) onCopyExistingRecord(match);
               }}
             />
+            </ModalPortal>
 
             {queryDatePromptOpen ? (
+              <ModalPortal>
               <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-[1px]" role="dialog" aria-modal="true" aria-labelledby="query-date-heading">
                 <div className="w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl">
                   <div className="flex items-start justify-between gap-3 border-b border-amber-200 bg-amber-50/70 px-5 py-4">
@@ -7363,9 +7375,11 @@ ${rowsHtml}
                   </div>
                 </div>
               </div>
+              </ModalPortal>
             ) : null}
 
             {queryResolvePromptOpen ? (
+              <ModalPortal>
               <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-[1px]" role="dialog" aria-modal="true" aria-labelledby="query-resolve-heading">
                 <div className="w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl">
                   <div className="flex items-start justify-between gap-3 border-b border-amber-200 bg-amber-50/70 px-5 py-4">
@@ -7417,6 +7431,7 @@ ${rowsHtml}
                   )}
                 </div>
               </div>
+              </ModalPortal>
             ) : null}
           </section>
         );
